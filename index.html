@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitamo – Free Salary Check and Best-Role Finder</title>
+<meta name="description" content="Check what your job should pay in 51 countries, per month, day and hour, and find the roles that suit you best. Built on government wage data. Free, no sign-up.">
+<link rel="canonical" href="https://kitamo.useful-indeed.com/">
+<meta property="og:site_name" content="useful-indeed">
+<meta property="og:title" content="Kitamo – Free Salary Check and Best-Role Finder">
+<meta property="og:description" content="Check what your job should pay in 51 countries, per month, day and hour, and find the roles that suit you best. Built on government wage data. Free, no sign-up.">
+<meta property="og:url" content="https://kitamo.useful-indeed.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://kitamo.useful-indeed.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9QZY61DZ0G"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-9QZY61DZ0G');</script>
+<meta name="version" content="1.0">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="stylesheet" href="useful-indeed/footer.css">
+<script src="version-log.js"></script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' aria-hidden='true'><rect width='64' height='64' rx='16' fill='%231f4fd6'/><rect x='15' y='13' width='9' height='38' rx='4.5' fill='%23fff'/><path d='M24 35 L41 18' stroke='%23fff' stroke-width='9' stroke-linecap='round'/><path d='M32.5 13.5 H46.5 V27.5' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/><path d='M28 33 L38 43' stroke='%23fff' stroke-width='9' stroke-linecap='round'/><circle cx='45.5' cy='47' r='7.5' fill='%23fde047' stroke='%231f4fd6' stroke-width='2.5'/></svg>">
+<!--
+  HOW TO UPDATE KITAMO
+  1. Change SITE.updated below (search for "const SITE") to the new date. The big "Updated as of" stamp reads from it.
+  2. Job salaries live in ROLES (US median annual pay, BLS). Country averages live in DATA.countries (aw = local currency, awu = USD).
+  3. Exchange rates live in DATA.fx (units per 1 USD).
+  4. Job growth figures live in GROWTH (BLS projections) and GROUP_GROWTH. Overseas programs live in ABROAD.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Office world: a bright open-plan office in the background, the app is a clean HR assessment form on top. */
+:root{
+  --wall:#e7ecf2; --ink:#16213a; --muted:#5a6579; --line:#dde3eb; --soft:#f3f6fa; --paper:#ffffff;
+  --brand:#1f4fd6; --brand-soft:#e7eeff; --teal:#0f766e; --note:#fde68a;
+  --good:#0f7a4f; --good-soft:#e2f5ec; --warn:#a85d00; --warn-soft:#fff1d6; --bad:#b42318; --bad-soft:#fde8e6;
+  --font:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.55 var(--font);color:var(--ink);background:var(--wall);overflow-x:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:6}
+.app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 16px 200px}
+.top{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.wm{display:grid;font:800 24px/1 var(--font);letter-spacing:-.04em;text-align:left}.wm i{font-style:normal;color:var(--brand)}.wm small{font:600 10px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.logo svg{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.logo:hover svg{transform:rotate(-8deg) scale(1.06)}
+.meaning{margin-top:18px;display:flex;gap:12px;align-items:center;font-size:14px;color:var(--muted);border-left:3px solid var(--note);padding:4px 0 4px 12px}.meaning b{color:var(--ink)}
+.logo{display:flex;align-items:center;gap:10px;font:800 21px/1 var(--font);color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;cursor:pointer;backdrop-filter:blur(6px)}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.85);border:1px solid var(--line);padding:5px;border-radius:12px;backdrop-filter:blur(6px)}
+.tabs button{border:0;background:transparent;font:700 14px var(--font);color:var(--muted);padding:9px 14px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
+.upd{font:700 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;padding:9px 12px;border-radius:10px}
+
+.stepper{width:100%;max-width:920px;display:flex;gap:6px;margin-bottom:12px}
+.stepper button{flex:1;min-width:0;border:1px solid var(--line);background:rgba(255,255,255,.8);color:var(--muted);border-radius:10px;padding:8px 10px;font:600 13px/1.2 var(--font);cursor:pointer;text-align:left;display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px)}
+.stepper .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--mono);background:var(--soft);color:var(--muted)}
+.stepper button span.l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepper button[disabled]{cursor:default;opacity:.6}
+.stepper button.done .n{background:var(--good);color:#fff}
+.stepper button.on{border-color:var(--brand);color:var(--ink);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+.stepper button.on .n{background:var(--brand);color:#fff}
+@media (max-width:680px){.stepper button span.l{display:none}.stepper button{justify-content:center}}
+
+.card{width:100%;max-width:920px;background:var(--paper);border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(22,33,58,.18),0 2px 6px rgba(22,33,58,.06);overflow:hidden}
+.formhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px clamp(18px,4vw,36px);background:var(--soft);border-bottom:1px solid var(--line);font:600 12px/1.3 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.formhead b{color:var(--ink)}
+@media (max-width:560px){#formRef{display:none}}
+.pane{padding:26px clamp(18px,4vw,36px) 24px}
+.step{display:none}
+.step.on{display:block;animation:in .4s cubic-bezier(.2,.8,.2,1)}
+.step.on.back{animation:inBack .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.eyebrow{font:700 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin:0 0 10px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font:800 clamp(30px,5.4vw,50px)/1.05 var(--font);letter-spacing:-.025em}
+h2{font:800 clamp(23px,3.4vw,32px)/1.12 var(--font);letter-spacing:-.02em}
+h3{font:800 19px/1.25 var(--font)}
+.lead{color:var(--muted);font-size:17px;max-width:60ch;margin:10px 0 0}
+.mark{background:linear-gradient(transparent 60%,var(--note) 60% 92%,transparent 92%)}
+
+/* home */
+.stamp{display:inline-grid;gap:2px;border:3px solid var(--bad);color:var(--bad);border-radius:10px;padding:10px 16px;transform:rotate(-2.5deg);margin-bottom:18px;background:rgba(253,232,230,.5);animation:stamp .6s cubic-bezier(.3,1.6,.5,1) both .2s}
+.stamp small{font:700 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.stamp b{font:800 clamp(26px,4.4vw,40px)/1 var(--font);letter-spacing:-.01em;text-transform:uppercase}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(1.6)}to{opacity:1;transform:rotate(-2.5deg) scale(1)}}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+@media (max-width:640px){.choices{grid-template-columns:1fr}}
+.choice{border:1.5px solid var(--line);border-radius:14px;padding:18px;text-align:left;background:#fff;cursor:pointer;display:grid;gap:8px;font:inherit;color:inherit;transition:transform .18s,box-shadow .18s,border-color .18s}
+.choice:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 12px 28px rgba(31,79,214,.14)}
+.choice .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--brand-soft)}
+.choice b{font:800 19px var(--font)}
+.choice span{color:var(--muted);font-size:14px}
+.choice .go{font:700 14px var(--font);color:var(--brand)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.fact{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--muted)}
+.fact b{color:var(--ink);font-family:var(--mono)}
+
+/* inputs */
+.search{position:relative;margin-top:18px}
+.search input{width:100%;font:600 17px var(--font);padding:15px 16px 15px 48px;border:1.5px solid #c9d2de;border-radius:12px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+.search input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips.scroll-x{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips.scroll-x .chip{flex:none}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:7px 13px;font:600 13.5px/1 var(--font);cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--brand)}
+.chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.results{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:330px;overflow:auto;padding:2px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;font:700 14.5px/1.3 var(--font);color:var(--ink);display:grid;gap:3px;transition:border-color .15s,background .15s,transform .15s}
+.opt small{font:500 12px/1.3 var(--font);color:var(--muted)}
+.opt:hover{border-color:var(--brand);transform:translateY(-1px)}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.empty{color:var(--muted);padding:14px;border:1.5px dashed var(--line);border-radius:10px;grid-column:1/-1;font-size:14px}
+.picked{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;min-height:32px}
+.picked .tagp{background:var(--ink);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700}
+.picked small{color:var(--muted)}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:20px}
+.tile{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);display:grid;gap:5px;align-content:start;transition:transform .15s,border-color .15s,box-shadow .15s,background .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--brand)}
+.tile[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand)}
+.tile[aria-pressed=true]::after{content:"";position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.tile b{font:700 16px/1.25 var(--font);padding-right:22px}
+.tile small{color:var(--muted);font-size:13px;line-height:1.4}
+.tile .mult{font:600 12px/1 var(--mono);color:var(--brand)}
+.tile[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.ico{width:38px;height:38px}
+.field{display:grid;gap:6px;font-weight:700;font-size:14px}
+select,input[type=number]{font:500 16px var(--font);color:var(--ink);background:#fff;border:1.5px solid #c9d2de;border-radius:10px;padding:11px 12px;width:100%}
+select:focus,input:focus-visible{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+@media (max-width:640px){.split{grid-template-columns:1fr}}
+.expbox{margin-top:20px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+@media (max-width:560px){.expbox{grid-template-columns:1fr}}
+.dial{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) var(--p,20%),var(--soft) 0);position:relative}
+.dial::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+.dial div{position:relative;z-index:1;text-align:center}
+.dial b{display:block;font:800 42px/1 var(--font)}
+.dial span{font-size:13px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--brand);height:28px}
+.ticks{display:flex;justify-content:space-between;font:500 12px var(--mono);color:var(--muted)}
+.expname{font:800 20px/1.2 var(--font);margin:4px 0 2px}
+.hint{font-size:14px;color:var(--muted)}
+
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.btn{font:700 15px/1 var(--font);border-radius:10px;padding:13px 20px;cursor:pointer;border:1.5px solid transparent;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,box-shadow .15s,background .15s,opacity .15s}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(31,79,214,.28)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(31,79,214,.32)}
+.btn.primary[disabled]{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.navhint{font-size:13px;color:var(--muted)}
+button:focus-visible,a:focus-visible,.choice:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+
+/* salary result */
+.res-top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.badge{display:inline-flex;gap:6px;align-items:center;font:600 12px/1 var(--mono);padding:7px 10px;border-radius:99px}
+.badge.direct{color:var(--good);background:var(--good-soft)}
+.badge.model{color:var(--warn);background:var(--warn-soft)}
+.counted{margin-top:6px;font-size:14px;color:var(--muted)}
+.hero-num{margin-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.hero-num .v{font:800 clamp(42px,8.5vw,78px)/1 var(--font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--brand)}
+.hero-num .per{font:700 19px var(--font);color:var(--muted)}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.summary button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 10px;font:600 13px/1.2 var(--font);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.summary button:hover{border-color:var(--brand);background:#fff}
+.range{margin-top:20px}
+.bar{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#c7d6ff,var(--brand) 50%,#0b2f8f)}
+.marker{position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:#fff;border:5px solid var(--ink);transform:translate(-50%,-50%);left:0;transition:left 1s cubic-bezier(.2,.8,.2,1)}
+.rlabels{display:flex;justify-content:space-between;font:600 13px var(--mono);margin-top:8px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.rlabels b{color:var(--ink)}
+.periods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+@media (max-width:640px){.periods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.per-card{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;opacity:0;transform:translateY(12px);animation:pop .45s forwards}
+.per-card:nth-child(2){animation-delay:.07s}.per-card:nth-child(3){animation-delay:.14s}.per-card:nth-child(4){animation-delay:.21s}
+@keyframes pop{to{opacity:1;transform:none}}
+.per-card.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.per-card .k{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.per-card .v{font:600 clamp(18px,2.4vw,23px)/1.15 var(--mono);font-variant-numeric:tabular-nums;margin-top:8px;overflow-wrap:anywhere}
+.per-card .r{font:500 12px/1.3 var(--mono);opacity:.7;margin-top:5px;overflow-wrap:anywhere}
+.alt{margin-top:10px;font-size:14px;color:var(--muted)}
+.alt b{color:var(--ink);font-family:var(--mono)}
+.section{margin-top:26px}
+.section p.sub{margin:2px 0 12px;color:var(--muted);font-size:14px}
+.ladder{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:150px 1fr 120px;gap:12px;align-items:center;font-size:14px}
+@media (max-width:560px){.lrow{grid-template-columns:92px 1fr 96px}}
+.lrow .track{height:24px;background:var(--soft);border-radius:6px;overflow:hidden}
+.lrow .fill{height:100%;width:0;background:#9db4f5;border-radius:6px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.lrow.you .fill{background:var(--brand)}
+.lrow.you .lab{font-weight:800}
+.lrow .amt{text-align:right;font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.lrow .lab small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+details{border:1px solid var(--line);border-radius:12px;margin-top:10px;background:#fff}
+summary{cursor:pointer;list-style:none;padding:14px 16px;font:700 15.5px var(--font);display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 22px/1 var(--mono);color:var(--brand);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+.dbody{padding:0 16px 16px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px}
+ol.steps li::before{content:counter(s);font:700 13px/26px var(--mono);text-align:center;width:26px;height:26px;border-radius:7px;background:var(--brand-soft);color:var(--brand)}
+.calc{font:500 13px/1.55 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+a{color:var(--brand)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.scrollx{overflow-x:auto}
+.gap{font-family:var(--mono);font-weight:700}.gap.ok{color:var(--good)}.gap.off{color:var(--warn)}.gap.bad{color:var(--bad)}
+ul.src{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+
+/* recommender */
+.recs{display:grid;gap:12px;margin-top:20px}
+.rec{border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;background:#fff;opacity:0;transform:translateY(16px);animation:pop .5s forwards}
+@media (max-width:640px){.rec{grid-template-columns:auto 1fr}.rec .pay{grid-column:1/-1;text-align:left!important}}
+.rec .rank{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:800 20px var(--font);background:var(--brand-soft);color:var(--brand)}
+.rec:first-child .rank{background:var(--brand);color:#fff}
+.rec h3{font-size:18px}
+.rec .why{color:var(--muted);font-size:14px;margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font:600 12px/1.2 var(--font);padding:5px 8px;border-radius:6px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.tag.up{background:var(--good-soft);color:var(--good);border-color:transparent}
+.tag.down{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.tag.abroad{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.tag.edu{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.rec .pay{text-align:right}
+.rec .pay b{display:block;font:700 20px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.rec .pay small{display:block;color:var(--muted);font-size:12px}
+.rec .pay .abroadpay{margin-top:6px;font:600 13px var(--mono);color:var(--brand)}
+.rec .more{margin-top:10px;font:700 13px var(--font);background:none;border:0;color:var(--brand);cursor:pointer;padding:0}
+.scoreline{display:flex;gap:4px;margin-top:10px;max-width:260px}
+.scoreline span{flex:1;height:6px;border-radius:3px;background:var(--soft);position:relative;overflow:hidden}
+.scoreline span i{position:absolute;inset:0;width:0;background:var(--brand);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,90px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:7;transition:transform .3s}
+.toast.on{transform:translate(-50%,0)}
+.foot{width:100%;max-width:920px;color:var(--muted);font-size:12px;margin-top:12px;text-align:center;background:rgba(255,255,255,.75);border-radius:8px;padding:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+<style>
+.ui-guide{position:relative;z-index:2;max-width:1080px;margin:40px auto 0;padding:32px;background:#ffffff;border:1px solid #dde3eb;border-radius:18px;box-sizing:border-box;color:#16213a;font-family:system-ui,sans-serif;line-height:1.6;user-select:text;-webkit-user-select:text;text-align:left}
+.ui-guide h2{font-family:system-ui,sans-serif;font-weight:700;font-size:22px;margin:0 0 12px;color:#16213a;text-transform:none;letter-spacing:0}
+.ui-guide p,.ui-guide li{color:#16213a;opacity:.88;max-width:78ch;margin:0;font-size:15px}
+.ui-guide ol{margin:0 0 28px;padding-left:22px;display:grid;gap:6px}
+.ui-guide details{border-top:1px solid #dde3eb;padding:12px 0}
+.ui-guide details:last-of-type{border-bottom:1px solid #dde3eb}
+.ui-guide summary{cursor:pointer;font-weight:600;color:#16213a}
+.ui-guide details p{margin-top:6px}
+.ui-guide .ui-note{font-size:13px;color:#5a6579;opacity:1;margin-top:16px}
+.ui-foot{position:relative;z-index:2;margin:20px auto 28px;max-width:1080px;background:#ffffff;color:#16213a;border:1px solid #dde3eb;border-radius:16px;padding-left:18px;padding-right:18px}
+
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4427223480429053"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="app">
+  <header class="top">
+    <button class="logo" id="home" aria-label="Kitamo home"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1f4fd6"/><rect x="15" y="13" width="9" height="38" rx="4.5" fill="#fff"/><path d="M24 35 L41 18" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M32.5 13.5 H46.5 V27.5" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 33 L38 43" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="45.5" cy="47" r="7.5" fill="#fde047" stroke="#1f4fd6" stroke-width="2.5"/></svg><span class="wm"><span>kitam<i>o</i></span><small>Real job market</small></span></button>
+    <div class="tabs" role="tablist" aria-label="Tools">
+      <button role="tab" id="tabSalary" aria-selected="false">Salary check</button>
+      <button role="tab" id="tabReco" aria-selected="false">Best role for me</button>
+    </div>
+    <span class="upd" id="updPill"></span>
+  </header>
+
+  <nav class="stepper" id="stepper" aria-label="Progress"></nav>
+
+  <div class="card">
+    <div class="formhead"><span id="formTitle"><b>Kitamo</b> · Salary assessment</span><span id="formRef"></span></div>
+    <div class="pane">
+
+      <!-- HOME -->
+      <section class="step" id="home-0">
+        <div class="stamp" aria-label="Data freshness"><small>Data updated as of</small><b id="stampDate"></b></div>
+        <p class="eyebrow">Salary data you can check</p>
+        <h1>Know what your work is <span class="mark">really worth</span>.</h1>
+        <p class="lead">Fair salaries for <b id="jobCount"></b> jobs in 51 countries, from staff to executive. Built on government wage surveys, with every source shown.</p>
+        <div class="choices">
+          <button class="choice" id="goSalary">
+            <span class="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="6" width="20" height="14" rx="3" fill="none" stroke="#1f4fd6" stroke-width="2.2"/><circle cx="13" cy="13" r="3.2" fill="#1f4fd6"/></svg></span>
+            <b>Check my salary</b><span>Five quick questions about your job, level, country and experience. See your fair pay per month, week, day and hour.</span><span class="go">Start salary check →</span>
+          </button>
+          <button class="choice" id="goReco">
+            <span class="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3l2.8 6.2 6.7.6-5 4.5 1.5 6.6L13 17.5l-6 3.4 1.5-6.6-5-4.5 6.7-.6z" fill="none" stroke="#1f4fd6" stroke-width="2.2" stroke-linejoin="round"/></svg></span>
+            <b>What’s the best role for me?</b><span>Tell us your interests, schooling and experience. Get your top 5 roles ranked by pay, demand and chances to work abroad.</span><span class="go">Find my best roles →</span>
+          </button>
+        </div>
+        <p class="meaning"><span><b>kitamo</b> /ki·ta·mo/ · Filipino for “your earnings” and “you see?” Know your pay, and see the proof.</span></p>
+        <div class="facts">
+          <span class="fact">Pay data <b>BLS May 2025</b></span><span class="fact">Country wages <b>OECD 2024</b></span><span class="fact">Job outlook <b>BLS 2025–35 · WEF 2025</b></span><span class="fact">Abroad <b>Canada 2026 · Japan SSW</b></span>
+        </div>
+      </section>
+
+      <!-- SALARY 1 job -->
+      <section class="step" id="s-1">
+        <p class="eyebrow">Step 1 of 5</p>
+        <h2>What’s your job?</h2>
+        <p class="lead">Type it the way you’d say it: “data engineer”, “call center agent”, “VA”, “nurse”.</p>
+        <div class="search">
+          <svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><circle cx="9" cy="9" r="6.5" stroke="#5a6579" stroke-width="2.2" fill="none"/><path d="M14 14l5 5" stroke="#5a6579" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <input id="q" type="text" autocomplete="off" aria-label="Search jobs">
+        </div>
+        <div class="chips scroll-x" id="cats" aria-label="Job families"></div>
+        <div class="results" id="results" role="listbox" aria-label="Matching jobs"></div>
+        <div class="picked" id="picked"></div>
+      </section>
+
+      <!-- SALARY 2 level -->
+      <section class="step" id="s-2">
+        <p class="eyebrow">Step 2 of 5</p>
+        <h2>What’s your level?</h2>
+        <p class="lead" id="levelLead"></p>
+        <div class="tiles" id="levels"></div>
+      </section>
+
+      <!-- SALARY 3 country -->
+      <section class="step" id="s-3">
+        <p class="eyebrow">Step 3 of 5</p>
+        <h2>Where do you work?</h2>
+        <p class="lead">Your country sets the baseline. City size fine-tunes it.</p>
+        <div class="split">
+          <label class="field" for="country">Country<select id="country"></select></label>
+          <div class="field">Type of place<div class="tiles" id="places" style="margin-top:0;grid-template-columns:1fr"></div></div>
+        </div>
+      </section>
+
+      <!-- SALARY 4 experience -->
+      <section class="step" id="s-4">
+        <p class="eyebrow">Step 4 of 5</p>
+        <h2>How many years in this kind of work?</h2>
+        <p class="lead">Count years in this job or a very similar one.</p>
+        <div class="expbox">
+          <div class="dial" id="dial"><div><b id="yrsBig">3</b><span id="yrsWord">years</span></div></div>
+          <div>
+            <div class="expname" id="expName"></div>
+            <div class="hint" id="expHint"></div>
+            <input type="range" id="yrs" min="0" max="25" value="3" aria-label="Years of experience">
+            <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25+</span></div>
+            <div class="chips" id="expChips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SALARY 5 schedule -->
+      <section class="step" id="s-5">
+        <p class="eyebrow">Step 5 of 5</p>
+        <h2>Your work week and currency</h2>
+        <p class="lead">This splits your pay into days and hours.</p>
+        <div class="tiles" id="scheds"></div>
+        <div class="split" id="custom" hidden>
+          <label class="field" for="hpw">Hours per week<input type="number" id="hpw" min="1" max="84" value="40"></label>
+          <label class="field" for="dpw">Days per week<input type="number" id="dpw" min="1" max="7" value="5"></label>
+        </div>
+        <div class="split"><label class="field" for="cur">Show my salary in<select id="cur"></select></label></div>
+      </section>
+
+      <section class="step" id="s-6" aria-live="polite"></section>
+
+      <!-- RECO 1 interests -->
+      <section class="step" id="r-1">
+        <p class="eyebrow">Step 1 of 4</p>
+        <h2>What kind of work interests you?</h2>
+        <p class="lead">Pick as many as you like. Leave it blank to see everything.</p>
+        <div class="tiles" id="interests"></div>
+      </section>
+
+      <!-- RECO 2 education -->
+      <section class="step" id="r-2">
+        <p class="eyebrow">Step 2 of 4</p>
+        <h2>What’s your highest education?</h2>
+        <p class="lead">We only suggest roles you can enter now, or with one more step of schooling.</p>
+        <div class="tiles" id="edus"></div>
+      </section>
+
+      <!-- RECO 3 experience -->
+      <section class="step" id="r-3">
+        <p class="eyebrow">Step 3 of 4</p>
+        <h2>Your work experience so far</h2>
+        <p class="lead">Experience in the same field counts toward your pay. Switching fields usually starts nearer entry level.</p>
+        <div class="split">
+          <label class="field" for="rYears">Total years working<select id="rYears"></select></label>
+          <label class="field" for="rField">Mostly in which field?<select id="rField"></select></label>
+        </div>
+      </section>
+
+      <!-- RECO 4 prefs -->
+      <section class="step" id="r-4">
+        <p class="eyebrow">Step 4 of 4</p>
+        <h2>What matters most to you?</h2>
+        <p class="lead">Pick one or more. We rank roles by what you pick.</p>
+        <div class="tiles" id="prefs"></div>
+        <div class="split"><label class="field" for="rCountry">Country you’ll work in now<select id="rCountry"></select></label></div>
+      </section>
+
+      <section class="step" id="r-5" aria-live="polite"></section>
+
+      <div class="nav" id="nav">
+        <button class="btn ghost" id="back">← Back</button>
+        <span class="navhint" id="navhint">Press Enter to continue</span>
+        <button class="btn primary" id="next">Next →</button>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Estimates from public statistics, updated as of <span id="footDate"></span>. Not a job offer, immigration or financial advice.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ======================= EDIT HERE WHEN YOU UPDATE ======================= */
+const SITE = { updated: "November 2026", payData: "BLS OEWS May 2025", countryData: "OECD 2024" };
+/* ========================================================================= */
+const ROLES = [{"t":"Chief Executive","c":"Management","s":"11-1011","m":213990,"k":"h","p":"pro","l":2},{"t":"General & Operations Manager","c":"Management","s":"11-1021","m":105770,"k":"h","p":"pro","l":2},{"t":"Marketing Manager","c":"Management","s":"11-2021","m":166800,"k":"h","p":"pro","l":2},{"t":"Sales Manager","c":"Management","s":"11-2022","m":148260,"k":"h","p":"pro","l":2},{"t":"Public Relations Manager","c":"Management","s":"11-2032","m":146910,"k":"h","p":"pro","l":2},{"t":"Administrative Services Manager","c":"Management","s":"11-3012","m":114130,"k":"h","p":"pro","l":2},{"t":"Facilities Manager","c":"Management","s":"11-3013","m":106660,"k":"h","p":"pro","l":2},{"t":"IT Manager (Computer & Information Systems)","c":"Management","s":"11-3021","m":175140,"k":"h","p":"pro","l":2},{"t":"Financial Manager","c":"Management","s":"11-3031","m":166570,"k":"h","p":"pro","l":2},{"t":"Industrial Production Manager","c":"Management","s":"11-3051","m":126070,"k":"h","p":"pro","l":2},{"t":"Purchasing Manager","c":"Management","s":"11-3061","m":148080,"k":"h","p":"pro","l":2},{"t":"Logistics / Distribution Manager","c":"Management","s":"11-3071","m":107220,"k":"h","p":"pro","l":2},{"t":"Human Resources Manager","c":"Management","s":"11-3121","m":149280,"k":"h","p":"pro","l":2},{"t":"Training & Development Manager","c":"Management","s":"11-3131","m":133000,"k":"h","p":"pro","l":2},{"t":"Construction Manager","c":"Management","s":"11-9021","m":114980,"k":"h","p":"pro","l":2},{"t":"Engineering Manager","c":"Management","s":"11-9041","m":171270,"k":"h","p":"pro","l":2},{"t":"Food Service / Restaurant Manager","c":"Management","s":"11-9051","m":69390,"k":"h","p":"pro","l":2},{"t":"Hotel / Lodging Manager","c":"Management","s":"11-9081","m":69240,"k":"h","p":"pro","l":2},{"t":"Healthcare / Medical Services Manager","c":"Management","s":"11-9111","m":123860,"k":"h","p":"pro","l":2},{"t":"Property / Real Estate Manager","c":"Management","s":"11-9141","m":69990,"k":"h","p":"pro","l":2},{"t":"Social & Community Service Manager","c":"Management","s":"11-9151","m":80390,"k":"h","p":"pro","l":2},{"t":"Advertising & Promotions Manager","c":"Management","s":"11-2011","m":133660,"k":"h","p":"pro","l":2},{"t":"Fundraising Manager","c":"Management","s":"11-2033","m":125470,"k":"h","p":"pro","l":2},{"t":"Compensation & Benefits Manager","c":"Management","s":"11-3111","m":149240,"k":"h","p":"pro","l":2},{"t":"School Principal / K-12 Administrator","c":"Management","s":"11-9032","m":116100,"k":"m","p":"pro","l":2},{"t":"University Administrator / Dean","c":"Management","s":"11-9033","m":104600,"k":"h","p":"pro","l":2},{"t":"Daycare / Preschool Director","c":"Management","s":"11-9031","m":59300,"k":"h","p":"pro","l":2},{"t":"Farmer / Rancher / Farm Manager","c":"Management","s":"11-9013","m":89900,"k":"h","p":"pro","l":2},{"t":"Entertainment & Recreation Manager","c":"Management","s":"11-9072","m":79520,"k":"h","p":"pro","l":2},{"t":"Science / R&D Manager","c":"Management","s":"11-9121","m":167210,"k":"h","p":"pro","l":2},{"t":"Emergency Management Director","c":"Management","s":"11-9161","m":93330,"k":"h","p":"pro","l":2},{"t":"Other Manager (BLS 'all other')","c":"Management","s":"11-9199","m":141900,"k":"h","p":"pro","l":2},{"t":"Buyer / Purchasing Agent","c":"Business & Finance","s":"13-1020","m":77710,"k":"h","p":"pro","l":0},{"t":"Claims Adjuster / Examiner","c":"Business & Finance","s":"13-1031","m":78000,"k":"h","p":"pro","l":0},{"t":"Compliance Officer","c":"Business & Finance","s":"13-1041","m":80720,"k":"h","p":"pro","l":0},{"t":"Cost Estimator","c":"Business & Finance","s":"13-1051","m":78750,"k":"h","p":"pro","l":0},{"t":"HR Specialist / Recruiter","c":"Business & Finance","s":"13-1071","m":75940,"k":"h","p":"pro","l":0},{"t":"Logistician","c":"Business & Finance","s":"13-1081","m":82330,"k":"h","p":"pro","l":0},{"t":"Project Manager","c":"Business & Finance","s":"13-1082","m":102320,"k":"h","p":"pro","l":0},{"t":"Management Analyst / Consultant","c":"Business & Finance","s":"13-1111","m":101860,"k":"h","p":"pro","l":0},{"t":"Event Planner","c":"Business & Finance","s":"13-1121","m":61170,"k":"h","p":"pro","l":0},{"t":"Fundraiser","c":"Business & Finance","s":"13-1131","m":72550,"k":"h","p":"pro","l":0},{"t":"Compensation & Benefits Specialist","c":"Business & Finance","s":"13-1141","m":78210,"k":"h","p":"pro","l":0},{"t":"Training & Development Specialist","c":"Business & Finance","s":"13-1151","m":69280,"k":"h","p":"pro","l":0},{"t":"Marketing Specialist / Market Research Analyst","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0},{"t":"Accountant / Auditor","c":"Business & Finance","s":"13-2011","m":83680,"k":"h","p":"pro","l":0},{"t":"Budget Analyst","c":"Business & Finance","s":"13-2031","m":91640,"k":"h","p":"pro","l":0},{"t":"Credit Analyst","c":"Business & Finance","s":"13-2041","m":83510,"k":"h","p":"pro","l":0},{"t":"Financial / Investment Analyst","c":"Business & Finance","s":"13-2051","m":102750,"k":"h","p":"pro","l":0},{"t":"Personal Financial Advisor","c":"Business & Finance","s":"13-2052","m":105060,"k":"h","p":"pro","l":0},{"t":"Insurance Underwriter","c":"Business & Finance","s":"13-2053","m":81370,"k":"h","p":"pro","l":0},{"t":"Financial Risk Specialist","c":"Business & Finance","s":"13-2054","m":117330,"k":"h","p":"pro","l":0},{"t":"Loan Officer","c":"Business & Finance","s":"13-2072","m":76690,"k":"h","p":"pro","l":0},{"t":"Tax Preparer","c":"Business & Finance","s":"13-2082","m":54910,"k":"h","p":"pro","l":0},{"t":"Labor Relations Specialist","c":"Business & Finance","s":"13-1075","m":95410,"k":"h","p":"pro","l":0},{"t":"Financial Examiner","c":"Business & Finance","s":"13-2061","m":94160,"k":"h","p":"pro","l":0},{"t":"Credit Counselor","c":"Business & Finance","s":"13-2071","m":52230,"k":"h","p":"pro","l":0},{"t":"Tax Examiner / Revenue Agent","c":"Business & Finance","s":"13-2081","m":62360,"k":"h","p":"pro","l":0},{"t":"Auto Damage Insurance Appraiser","c":"Business & Finance","s":"13-1032","m":78230,"k":"h","p":"pro","l":0},{"t":"Computer Systems Analyst","c":"Computer & IT","s":"15-1211","m":105850,"k":"h","p":"pro","l":0},{"t":"Information Security Analyst","c":"Computer & IT","s":"15-1212","m":129190,"k":"h","p":"pro","l":0},{"t":"Computer & Information Research Scientist","c":"Computer & IT","s":"15-1221","m":140300,"k":"h","p":"pro","l":0},{"t":"Network Support Specialist","c":"Computer & IT","s":"15-1231","m":76210,"k":"h","p":"pro","l":0},{"t":"IT Support / Help Desk Specialist","c":"Computer & IT","s":"15-1232","m":61860,"k":"h","p":"pro","l":0},{"t":"Network Architect","c":"Computer & IT","s":"15-1241","m":134060,"k":"h","p":"pro","l":0},{"t":"Database Administrator","c":"Computer & IT","s":"15-1242","m":104620,"k":"h","p":"pro","l":0},{"t":"Database Architect","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0},{"t":"Network & Systems Administrator","c":"Computer & IT","s":"15-1244","m":99130,"k":"h","p":"pro","l":0},{"t":"Computer Programmer","c":"Computer & IT","s":"15-1251","m":100380,"k":"h","p":"pro","l":0},{"t":"Software Developer / Engineer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0},{"t":"QA Analyst / Software Tester","c":"Computer & IT","s":"15-1253","m":104290,"k":"h","p":"pro","l":0},{"t":"Web Developer","c":"Computer & IT","s":"15-1254","m":92640,"k":"h","p":"pro","l":0},{"t":"UI/UX & Digital Interface Designer","c":"Computer & IT","s":"15-1255","m":104000,"k":"h","p":"pro","l":0},{"t":"Actuary","c":"Computer & IT","s":"15-2011","m":130000,"k":"h","p":"pro","l":0},{"t":"Operations Research Analyst","c":"Computer & IT","s":"15-2031","m":88940,"k":"h","p":"pro","l":0},{"t":"Statistician","c":"Computer & IT","s":"15-2041","m":105640,"k":"h","p":"pro","l":0},{"t":"Data Scientist","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0},{"t":"IT Specialist (other computer occupations)","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0},{"t":"Mathematician","c":"Computer & IT","s":"15-2021","m":126710,"k":"h","p":"pro","l":0},{"t":"Architect","c":"Architecture & Engineering","s":"17-1011","m":99280,"k":"h","p":"pro","l":0},{"t":"Landscape Architect","c":"Architecture & Engineering","s":"17-1012","m":79870,"k":"h","p":"pro","l":0},{"t":"Surveyor","c":"Architecture & Engineering","s":"17-1022","m":75440,"k":"h","p":"pro","l":0},{"t":"Aerospace Engineer","c":"Architecture & Engineering","s":"17-2011","m":134970,"k":"h","p":"pro","l":0},{"t":"Biomedical Engineer","c":"Architecture & Engineering","s":"17-2031","m":109370,"k":"h","p":"pro","l":0},{"t":"Chemical Engineer","c":"Architecture & Engineering","s":"17-2041","m":125050,"k":"h","p":"pro","l":0},{"t":"Civil Engineer","c":"Architecture & Engineering","s":"17-2051","m":100840,"k":"h","p":"pro","l":0},{"t":"Computer Hardware Engineer","c":"Architecture & Engineering","s":"17-2061","m":161740,"k":"h","p":"pro","l":0},{"t":"Electrical Engineer","c":"Architecture & Engineering","s":"17-2071","m":120640,"k":"h","p":"pro","l":0},{"t":"Electronics Engineer","c":"Architecture & Engineering","s":"17-2072","m":130210,"k":"h","p":"pro","l":0},{"t":"Environmental Engineer","c":"Architecture & Engineering","s":"17-2081","m":107120,"k":"h","p":"pro","l":0},{"t":"Industrial Engineer","c":"Architecture & Engineering","s":"17-2112","m":102440,"k":"h","p":"pro","l":0},{"t":"Materials Engineer","c":"Architecture & Engineering","s":"17-2131","m":112860,"k":"h","p":"pro","l":0},{"t":"Mechanical Engineer","c":"Architecture & Engineering","s":"17-2141","m":104100,"k":"h","p":"pro","l":0},{"t":"Nuclear Engineer","c":"Architecture & Engineering","s":"17-2161","m":133970,"k":"h","p":"pro","l":0},{"t":"Petroleum Engineer","c":"Architecture & Engineering","s":"17-2171","m":144910,"k":"h","p":"pro","l":0},{"t":"Architectural / Civil Drafter","c":"Architecture & Engineering","s":"17-3011","m":66140,"k":"h","p":"pro","l":0},{"t":"Mechanical Drafter","c":"Architecture & Engineering","s":"17-3013","m":71550,"k":"h","p":"pro","l":0},{"t":"Civil Engineering Technician","c":"Architecture & Engineering","s":"17-3022","m":64960,"k":"h","p":"pro","l":0},{"t":"Electrical Engineering Technician","c":"Architecture & Engineering","s":"17-3023","m":78190,"k":"h","p":"pro","l":0},{"t":"Food Scientist","c":"Science & Research","s":"19-1012","m":88710,"k":"h","p":"pro","l":0},{"t":"Biochemist / Biophysicist","c":"Science & Research","s":"19-1021","m":127420,"k":"h","p":"pro","l":0},{"t":"Microbiologist","c":"Science & Research","s":"19-1022","m":87980,"k":"h","p":"pro","l":0},{"t":"Epidemiologist","c":"Science & Research","s":"19-1041","m":87210,"k":"h","p":"pro","l":0},{"t":"Medical Scientist","c":"Science & Research","s":"19-1042","m":103420,"k":"h","p":"pro","l":0},{"t":"Physicist","c":"Science & Research","s":"19-2012","m":172240,"k":"h","p":"pro","l":0},{"t":"Chemist","c":"Science & Research","s":"19-2031","m":91250,"k":"h","p":"pro","l":0},{"t":"Environmental Scientist","c":"Science & Research","s":"19-2041","m":82220,"k":"h","p":"pro","l":0},{"t":"Geoscientist","c":"Science & Research","s":"19-2042","m":101920,"k":"h","p":"pro","l":0},{"t":"Economist","c":"Science & Research","s":"19-3011","m":124720,"k":"h","p":"pro","l":0},{"t":"Clinical / Counseling Psychologist","c":"Science & Research","s":"19-3033","m":100590,"k":"h","p":"pro","l":0},{"t":"School Psychologist","c":"Science & Research","s":"19-3034","m":95990,"k":"h","p":"pro","l":0},{"t":"Urban / Regional Planner","c":"Science & Research","s":"19-3051","m":89320,"k":"h","p":"pro","l":0},{"t":"Biological Technician","c":"Science & Research","s":"19-4021","m":57510,"k":"h","p":"pro","l":0},{"t":"Chemical Technician","c":"Science & Research","s":"19-4031","m":60380,"k":"h","p":"pro","l":0},{"t":"Forensic Science Technician","c":"Science & Research","s":"19-4092","m":72070,"k":"h","p":"pro","l":0},{"t":"Occupational Health & Safety Specialist","c":"Science & Research","s":"19-5011","m":90150,"k":"h","p":"pro","l":0},{"t":"Zoologist / Wildlife Biologist","c":"Science & Research","s":"19-1023","m":76770,"k":"h","p":"pro","l":0},{"t":"Conservation Scientist","c":"Science & Research","s":"19-1031","m":73010,"k":"h","p":"pro","l":0},{"t":"Forester","c":"Science & Research","s":"19-1032","m":76400,"k":"h","p":"pro","l":0},{"t":"Materials Scientist","c":"Science & Research","s":"19-2032","m":117790,"k":"h","p":"pro","l":0},{"t":"Hydrologist","c":"Science & Research","s":"19-2043","m":96600,"k":"h","p":"pro","l":0},{"t":"Astronomer","c":"Science & Research","s":"19-2011","m":128840,"k":"h","p":"pro","l":0},{"t":"Sociologist","c":"Science & Research","s":"19-3041","m":106040,"k":"h","p":"pro","l":0},{"t":"Historian","c":"Science & Research","s":"19-3093","m":76750,"k":"h","p":"pro","l":0},{"t":"Political Scientist","c":"Science & Research","s":"19-3094","m":142080,"k":"h","p":"pro","l":0},{"t":"Anthropologist / Archeologist","c":"Science & Research","s":"19-3091","m":70760,"k":"h","p":"pro","l":0},{"t":"Survey Researcher","c":"Science & Research","s":"19-3022","m":69470,"k":"h","p":"pro","l":0},{"t":"Environmental Science Technician","c":"Science & Research","s":"19-4042","m":55100,"k":"h","p":"pro","l":0},{"t":"Agricultural Technician","c":"Science & Research","s":"19-4012","m":49630,"k":"h","p":"pro","l":0},{"t":"Social Science Research Assistant","c":"Science & Research","s":"19-4061","m":62000,"k":"h","p":"pro","l":0},{"t":"Occupational Health & Safety Technician","c":"Science & Research","s":"19-5012","m":61550,"k":"h","p":"pro","l":0},{"t":"Nuclear Technician","c":"Science & Research","s":"19-4051","m":110240,"k":"h","p":"pro","l":0},{"t":"School / Career Counselor","c":"Community & Social Service","s":"21-1012","m":64330,"k":"h","p":"trade","l":0},{"t":"Marriage & Family Therapist","c":"Community & Social Service","s":"21-1013","m":66930,"k":"h","p":"trade","l":0},{"t":"Mental Health / Substance Abuse Counselor","c":"Community & Social Service","s":"21-1018","m":59340,"k":"h","p":"trade","l":0},{"t":"Child, Family & School Social Worker","c":"Community & Social Service","s":"21-1021","m":59550,"k":"h","p":"trade","l":0},{"t":"Healthcare Social Worker","c":"Community & Social Service","s":"21-1022","m":67870,"k":"h","p":"trade","l":0},{"t":"Probation Officer","c":"Community & Social Service","s":"21-1092","m":66270,"k":"h","p":"trade","l":0},{"t":"Social & Human Service Assistant","c":"Community & Social Service","s":"21-1093","m":45930,"k":"h","p":"trade","l":0},{"t":"Community Health Worker","c":"Community & Social Service","s":"21-1094","m":51850,"k":"h","p":"trade","l":0},{"t":"Clergy","c":"Community & Social Service","s":"21-2011","m":60820,"k":"h","p":"trade","l":0},{"t":"Rehabilitation Counselor","c":"Community & Social Service","s":"21-1015","m":46840,"k":"h","p":"trade","l":0},{"t":"Health Education Specialist","c":"Community & Social Service","s":"21-1091","m":64060,"k":"h","p":"trade","l":0},{"t":"Religious Activities Director","c":"Community & Social Service","s":"21-2021","m":52100,"k":"h","p":"trade","l":0},{"t":"Lawyer","c":"Legal","s":"23-1011","m":159660,"k":"h","p":"pro","l":0},{"t":"Judge / Magistrate","c":"Legal","s":"23-1023","m":153980,"k":"h","p":"pro","l":0},{"t":"Arbitrator / Mediator","c":"Legal","s":"23-1022","m":75520,"k":"h","p":"pro","l":0},{"t":"Paralegal / Legal Assistant","c":"Legal","s":"23-2011","m":62900,"k":"h","p":"pro","l":0},{"t":"Judicial Law Clerk","c":"Legal","s":"23-1012","m":64920,"k":"h","p":"pro","l":0},{"t":"Title Examiner / Abstractor","c":"Legal","s":"23-2093","m":58660,"k":"h","p":"pro","l":0},{"t":"University Professor / Lecturer (all fields)","c":"Education","s":"25-1099","m":103470,"k":"m","p":"trade","l":0},{"t":"Preschool Teacher","c":"Education","s":"25-2011","m":38150,"k":"h","p":"trade","l":0},{"t":"Kindergarten Teacher","c":"Education","s":"25-2012","m":69370,"k":"m","p":"trade","l":0},{"t":"Elementary School Teacher","c":"Education","s":"25-2021","m":63970,"k":"a","p":"trade","l":0},{"t":"Middle School Teacher","c":"Education","s":"25-2022","m":64370,"k":"a","p":"trade","l":0},{"t":"High School Teacher","c":"Education","s":"25-2031","m":72040,"k":"a","p":"trade","l":0},{"t":"Special Education Teacher","c":"Education","s":"25-2050","m":74730,"k":"m","p":"trade","l":0},{"t":"ESL / Adult Education Instructor","c":"Education","s":"25-3011","m":61550,"k":"h","p":"trade","l":0},{"t":"Tutor","c":"Education","s":"25-3041","m":43350,"k":"h","p":"trade","l":0},{"t":"Substitute Teacher","c":"Education","s":"25-3031","m":41660,"k":"h","p":"trade","l":0},{"t":"Librarian","c":"Education","s":"25-4022","m":68270,"k":"h","p":"trade","l":0},{"t":"Instructional Coordinator / Curriculum Designer","c":"Education","s":"25-9031","m":77440,"k":"h","p":"trade","l":0},{"t":"Teaching Assistant","c":"Education","s":"25-9042","m":36780,"k":"a","p":"trade","l":0},{"t":"Vocational / Technical Instructor (College)","c":"Education","s":"25-1194","m":63810,"k":"h","p":"trade","l":0},{"t":"Archivist","c":"Education","s":"25-4011","m":64540,"k":"h","p":"trade","l":0},{"t":"Museum Curator","c":"Education","s":"25-4012","m":63420,"k":"h","p":"trade","l":0},{"t":"Museum Technician / Conservator","c":"Education","s":"25-4013","m":51440,"k":"h","p":"trade","l":0},{"t":"Library Technician","c":"Education","s":"25-4031","m":44570,"k":"h","p":"trade","l":0},{"t":"Self-Enrichment Teacher (music, art, language)","c":"Education","s":"25-3021","m":46800,"k":"h","p":"trade","l":0},{"t":"Art Director","c":"Arts, Design & Media","s":"27-1011","m":114860,"k":"h","p":"wide","l":0},{"t":"Fine Artist / Illustrator","c":"Arts, Design & Media","s":"27-1013","m":55490,"k":"h","p":"wide","l":0},{"t":"Animator / Special Effects Artist","c":"Arts, Design & Media","s":"27-1014","m":102040,"k":"h","p":"wide","l":0},{"t":"Industrial / Product Designer","c":"Arts, Design & Media","s":"27-1021","m":83910,"k":"h","p":"wide","l":0},{"t":"Fashion Designer","c":"Arts, Design & Media","s":"27-1022","m":80950,"k":"h","p":"wide","l":0},{"t":"Graphic Designer","c":"Arts, Design & Media","s":"27-1024","m":62960,"k":"h","p":"wide","l":0},{"t":"Interior Designer","c":"Arts, Design & Media","s":"27-1025","m":67200,"k":"h","p":"wide","l":0},{"t":"Producer / Director","c":"Arts, Design & Media","s":"27-2012","m":90360,"k":"h","p":"wide","l":0},{"t":"Music Director / Composer","c":"Arts, Design & Media","s":"27-2041","m":73720,"k":"h","p":"wide","l":0},{"t":"Broadcast Announcer / Radio DJ","c":"Arts, Design & Media","s":"27-3011","m":47340,"k":"h","p":"wide","l":0},{"t":"Reporter / Journalist","c":"Arts, Design & Media","s":"27-3023","m":62210,"k":"h","p":"wide","l":0},{"t":"Public Relations Specialist","c":"Arts, Design & Media","s":"27-3031","m":74760,"k":"h","p":"wide","l":0},{"t":"Editor","c":"Arts, Design & Media","s":"27-3041","m":77920,"k":"h","p":"wide","l":0},{"t":"Technical Writer","c":"Arts, Design & Media","s":"27-3042","m":90400,"k":"h","p":"wide","l":0},{"t":"Writer / Content Writer","c":"Arts, Design & Media","s":"27-3043","m":76920,"k":"h","p":"wide","l":0},{"t":"Interpreter / Translator","c":"Arts, Design & Media","s":"27-3091","m":60170,"k":"h","p":"wide","l":0},{"t":"Audio / Video Technician","c":"Arts, Design & Media","s":"27-4011","m":58090,"k":"h","p":"wide","l":0},{"t":"Sound Engineering Technician","c":"Arts, Design & Media","s":"27-4014","m":73130,"k":"h","p":"wide","l":0},{"t":"Photographer","c":"Arts, Design & Media","s":"27-4021","m":44660,"k":"h","p":"wide","l":0},{"t":"Camera Operator","c":"Arts, Design & Media","s":"27-4031","m":74980,"k":"h","p":"wide","l":0},{"t":"Film / Video Editor","c":"Arts, Design & Media","s":"27-4032","m":75420,"k":"h","p":"wide","l":0},{"t":"Craft Artist","c":"Arts, Design & Media","s":"27-1012","m":46070,"k":"h","p":"wide","l":0},{"t":"Set / Exhibit Designer","c":"Arts, Design & Media","s":"27-1027","m":75230,"k":"h","p":"wide","l":0},{"t":"Florist / Floral Designer","c":"Arts, Design & Media","s":"27-1023","m":37360,"k":"h","p":"wide","l":0},{"t":"Visual Merchandiser / Window Display","c":"Arts, Design & Media","s":"27-1026","m":39400,"k":"h","p":"wide","l":0},{"t":"Choreographer","c":"Arts, Design & Media","s":"27-2032","m":55310,"k":"h","p":"wide","l":0},{"t":"Dancer","c":"Arts, Design & Media","s":"27-2031","m":51580,"k":"h","p":"wide","l":0},{"t":"Actor (hourly rate)","c":"Arts, Design & Media","s":"27-2011","m":60420,"k":"h","p":"wide","l":0},{"t":"Musician / Singer (hourly rate)","c":"Arts, Design & Media","s":"27-2042","m":99420,"k":"h","p":"wide","l":0},{"t":"DJ (non-radio)","c":"Arts, Design & Media","s":"27-2091","m":44950,"k":"h","p":"wide","l":0},{"t":"Court Reporter / Captioner","c":"Arts, Design & Media","s":"27-3092","m":72430,"k":"h","p":"wide","l":0},{"t":"Broadcast Technician","c":"Arts, Design & Media","s":"27-4012","m":59570,"k":"h","p":"wide","l":0},{"t":"Lighting Technician","c":"Arts, Design & Media","s":"27-4015","m":68060,"k":"h","p":"wide","l":0},{"t":"Chiropractor","c":"Healthcare Practitioners","s":"29-1011","m":79210,"k":"h","p":"pro","l":0},{"t":"Dentist (General)","c":"Healthcare Practitioners","s":"29-1021","m":170960,"k":"h","p":"pro","l":0},{"t":"Orthodontist","c":"Healthcare Practitioners","s":"29-1023","m":289140,"k":"h","p":"pro","l":0},{"t":"Dietitian / Nutritionist","c":"Healthcare Practitioners","s":"29-1031","m":76400,"k":"h","p":"pro","l":0},{"t":"Optometrist","c":"Healthcare Practitioners","s":"29-1041","m":136570,"k":"h","p":"pro","l":0},{"t":"Pharmacist","c":"Healthcare Practitioners","s":"29-1051","m":140920,"k":"h","p":"pro","l":0},{"t":"Physician Assistant","c":"Healthcare Practitioners","s":"29-1071","m":135890,"k":"h","p":"pro","l":0},{"t":"Occupational Therapist","c":"Healthcare Practitioners","s":"29-1122","m":100340,"k":"h","p":"pro","l":0},{"t":"Physical Therapist","c":"Healthcare Practitioners","s":"29-1123","m":102750,"k":"h","p":"pro","l":0},{"t":"Radiation Therapist","c":"Healthcare Practitioners","s":"29-1124","m":105310,"k":"h","p":"pro","l":0},{"t":"Respiratory Therapist","c":"Healthcare Practitioners","s":"29-1126","m":82280,"k":"h","p":"pro","l":0},{"t":"Speech-Language Pathologist","c":"Healthcare Practitioners","s":"29-1127","m":97860,"k":"h","p":"pro","l":0},{"t":"Veterinarian","c":"Healthcare Practitioners","s":"29-1131","m":130100,"k":"h","p":"pro","l":0},{"t":"Registered Nurse","c":"Healthcare Practitioners","s":"29-1141","m":97550,"k":"h","p":"pro","l":0},{"t":"Nurse Anesthetist","c":"Healthcare Practitioners","s":"29-1151","m":236600,"k":"h","p":"pro","l":0},{"t":"Nurse Midwife","c":"Healthcare Practitioners","s":"29-1161","m":134040,"k":"h","p":"pro","l":0},{"t":"Nurse Practitioner","c":"Healthcare Practitioners","s":"29-1171","m":132310,"k":"h","p":"pro","l":0},{"t":"Audiologist","c":"Healthcare Practitioners","s":"29-1181","m":95780,"k":"h","p":"pro","l":0},{"t":"Anesthesiologist","c":"Healthcare Practitioners","s":"29-1211","m":391500,"k":"h","p":"pro","l":0},{"t":"Cardiologist","c":"Healthcare Practitioners","s":"29-1212","m":496020,"k":"h","p":"pro","l":0},{"t":"Dermatologist","c":"Healthcare Practitioners","s":"29-1213","m":328720,"k":"h","p":"pro","l":0},{"t":"Emergency Medicine Physician","c":"Healthcare Practitioners","s":"29-1214","m":335550,"k":"h","p":"pro","l":0},{"t":"Family Medicine Physician","c":"Healthcare Practitioners","s":"29-1215","m":244170,"k":"h","p":"pro","l":0},{"t":"Internal Medicine Physician","c":"Healthcare Practitioners","s":"29-1216","m":256570,"k":"h","p":"pro","l":0},{"t":"Neurologist","c":"Healthcare Practitioners","s":"29-1217","m":248560,"k":"h","p":"pro","l":0},{"t":"Obstetrician / Gynecologist","c":"Healthcare Practitioners","s":"29-1218","m":292910,"k":"h","p":"pro","l":0},{"t":"Pediatrician","c":"Healthcare Practitioners","s":"29-1221","m":210040,"k":"h","p":"pro","l":0},{"t":"Psychiatrist","c":"Healthcare Practitioners","s":"29-1223","m":281860,"k":"h","p":"pro","l":0},{"t":"Radiologist","c":"Healthcare Practitioners","s":"29-1224","m":420870,"k":"h","p":"pro","l":0},{"t":"Ophthalmologist","c":"Healthcare Practitioners","s":"29-1241","m":300080,"k":"h","p":"pro","l":0},{"t":"Orthopedic Surgeon","c":"Healthcare Practitioners","s":"29-1242","m":358550,"k":"h","p":"pro","l":0},{"t":"Surgeon (general / other)","c":"Healthcare Practitioners","s":"29-1249","m":414000,"k":"h","p":"pro","l":0},{"t":"Dental Hygienist","c":"Healthcare Practitioners","s":"29-1292","m":98090,"k":"h","p":"pro","l":0},{"t":"Medical Lab Technologist","c":"Healthcare Practitioners","s":"29-2010","m":62940,"k":"h","p":"pro","l":0},{"t":"Diagnostic Medical Sonographer","c":"Healthcare Practitioners","s":"29-2032","m":96600,"k":"h","p":"pro","l":0},{"t":"Radiologic Technologist (X-ray)","c":"Healthcare Practitioners","s":"29-2034","m":80120,"k":"h","p":"pro","l":0},{"t":"MRI Technologist","c":"Healthcare Practitioners","s":"29-2035","m":95490,"k":"h","p":"pro","l":0},{"t":"EMT","c":"Healthcare Practitioners","s":"29-2042","m":44470,"k":"h","p":"pro","l":0},{"t":"Paramedic","c":"Healthcare Practitioners","s":"29-2043","m":60590,"k":"h","p":"pro","l":0},{"t":"Pharmacy Technician","c":"Healthcare Practitioners","s":"29-2052","m":45760,"k":"h","p":"pro","l":0},{"t":"Surgical Technologist","c":"Healthcare Practitioners","s":"29-2055","m":64650,"k":"h","p":"pro","l":0},{"t":"Veterinary Technician","c":"Healthcare Practitioners","s":"29-2056","m":47380,"k":"h","p":"pro","l":0},{"t":"Licensed Practical / Vocational Nurse","c":"Healthcare Practitioners","s":"29-2061","m":64400,"k":"h","p":"pro","l":0},{"t":"Medical Records / Health Information Specialist","c":"Healthcare Practitioners","s":"29-2072","m":51150,"k":"h","p":"pro","l":0},{"t":"Optician","c":"Healthcare Practitioners","s":"29-2081","m":47260,"k":"h","p":"pro","l":0},{"t":"Genetic Counselor","c":"Healthcare Practitioners","s":"29-9092","m":100030,"k":"h","p":"pro","l":0},{"t":"Podiatrist","c":"Healthcare Practitioners","s":"29-1081","m":160310,"k":"h","p":"pro","l":0},{"t":"Prosthodontist","c":"Healthcare Practitioners","s":"29-1024","m":311190,"k":"h","p":"pro","l":0},{"t":"Oral & Maxillofacial Surgeon","c":"Healthcare Practitioners","s":"29-1022","m":352230,"k":"h","p":"pro","l":0},{"t":"Recreational Therapist","c":"Healthcare Practitioners","s":"29-1125","m":61960,"k":"h","p":"pro","l":0},{"t":"Exercise Physiologist","c":"Healthcare Practitioners","s":"29-1128","m":59470,"k":"h","p":"pro","l":0},{"t":"Pathologist","c":"Healthcare Practitioners","s":"29-1222","m":312400,"k":"h","p":"pro","l":0},{"t":"Acupuncturist","c":"Healthcare Practitioners","s":"29-1291","m":76040,"k":"h","p":"pro","l":0},{"t":"Cardiovascular Technologist","c":"Healthcare Practitioners","s":"29-2031","m":74320,"k":"h","p":"pro","l":0},{"t":"Nuclear Medicine Technologist","c":"Healthcare Practitioners","s":"29-2033","m":101380,"k":"h","p":"pro","l":0},{"t":"Medical Dosimetrist","c":"Healthcare Practitioners","s":"29-2036","m":147470,"k":"h","p":"pro","l":0},{"t":"Dietetic Technician","c":"Healthcare Practitioners","s":"29-2051","m":37630,"k":"h","p":"pro","l":0},{"t":"Psychiatric Technician","c":"Healthcare Practitioners","s":"29-2053","m":45140,"k":"h","p":"pro","l":0},{"t":"Ophthalmic Medical Technician","c":"Healthcare Practitioners","s":"29-2057","m":45570,"k":"h","p":"pro","l":0},{"t":"Orthotist / Prosthetist","c":"Healthcare Practitioners","s":"29-2091","m":81100,"k":"h","p":"pro","l":0},{"t":"Hearing Aid Specialist","c":"Healthcare Practitioners","s":"29-2092","m":65170,"k":"h","p":"pro","l":0},{"t":"Health Information Technologist / Medical Registrar","c":"Healthcare Practitioners","s":"29-9021","m":68020,"k":"h","p":"pro","l":0},{"t":"Surgical Assistant","c":"Healthcare Practitioners","s":"29-9093","m":66790,"k":"h","p":"pro","l":0},{"t":"Athletic Trainer","c":"Healthcare Practitioners","s":"29-9091","m":66620,"k":"m","p":"pro","l":0},{"t":"Home Health / Personal Care Aide / Caregiver","c":"Healthcare Support","s":"31-1120","m":35800,"k":"h","p":"trade","l":0},{"t":"Nursing Assistant","c":"Healthcare Support","s":"31-1131","m":42270,"k":"h","p":"trade","l":0},{"t":"Occupational Therapy Assistant","c":"Healthcare Support","s":"31-2011","m":72300,"k":"h","p":"trade","l":0},{"t":"Physical Therapist Assistant","c":"Healthcare Support","s":"31-2021","m":68390,"k":"h","p":"trade","l":0},{"t":"Massage Therapist","c":"Healthcare Support","s":"31-9011","m":58450,"k":"h","p":"trade","l":0},{"t":"Dental Assistant","c":"Healthcare Support","s":"31-9091","m":48070,"k":"h","p":"trade","l":0},{"t":"Medical Assistant","c":"Healthcare Support","s":"31-9092","m":45700,"k":"h","p":"trade","l":0},{"t":"Medical Transcriptionist","c":"Healthcare Support","s":"31-9094","m":40410,"k":"h","p":"trade","l":0},{"t":"Phlebotomist","c":"Healthcare Support","s":"31-9097","m":45240,"k":"h","p":"trade","l":0},{"t":"Veterinary Assistant","c":"Healthcare Support","s":"31-9096","m":38150,"k":"h","p":"trade","l":0},{"t":"Pharmacy Aide","c":"Healthcare Support","s":"31-9095","m":37690,"k":"h","p":"trade","l":0},{"t":"Orderly","c":"Healthcare Support","s":"31-1132","m":38290,"k":"h","p":"trade","l":0},{"t":"Psychiatric Aide","c":"Healthcare Support","s":"31-1133","m":44910,"k":"h","p":"trade","l":0},{"t":"Occupational Therapy Aide","c":"Healthcare Support","s":"31-2012","m":39170,"k":"h","p":"trade","l":0},{"t":"Physical Therapist Aide","c":"Healthcare Support","s":"31-2022","m":35240,"k":"h","p":"trade","l":0},{"t":"Medical Equipment Preparer / Sterilizer","c":"Healthcare Support","s":"31-9093","m":47690,"k":"h","p":"trade","l":0},{"t":"Police Supervisor","c":"Protective Service","s":"33-1012","m":106040,"k":"h","p":"trade","l":1},{"t":"Firefighter","c":"Protective Service","s":"33-2011","m":59280,"k":"h","p":"trade","l":0},{"t":"Correctional Officer","c":"Protective Service","s":"33-3012","m":58950,"k":"h","p":"trade","l":0},{"t":"Detective / Criminal Investigator","c":"Protective Service","s":"33-3021","m":93790,"k":"h","p":"trade","l":0},{"t":"Police Officer","c":"Protective Service","s":"33-3051","m":76210,"k":"h","p":"trade","l":0},{"t":"Private Investigator","c":"Protective Service","s":"33-9021","m":51210,"k":"h","p":"trade","l":0},{"t":"Security Guard","c":"Protective Service","s":"33-9032","m":38020,"k":"h","p":"trade","l":0},{"t":"Airport Security Screener","c":"Protective Service","s":"33-9093","m":66770,"k":"h","p":"trade","l":0},{"t":"Lifeguard","c":"Protective Service","s":"33-9092","m":33570,"k":"h","p":"trade","l":0},{"t":"Correctional Officer Supervisor","c":"Protective Service","s":"33-1011","m":77980,"k":"h","p":"trade","l":1},{"t":"Fire Captain / Firefighting Supervisor","c":"Protective Service","s":"33-1021","m":93520,"k":"h","p":"trade","l":1},{"t":"Security Supervisor","c":"Protective Service","s":"33-1091","m":55950,"k":"h","p":"trade","l":1},{"t":"Fire Inspector / Investigator","c":"Protective Service","s":"33-2021","m":75920,"k":"h","p":"trade","l":0},{"t":"Bailiff","c":"Protective Service","s":"33-3011","m":56600,"k":"h","p":"trade","l":0},{"t":"Fish & Game Warden","c":"Protective Service","s":"33-3031","m":74050,"k":"h","p":"trade","l":0},{"t":"Parking Enforcement Officer","c":"Protective Service","s":"33-3041","m":46740,"k":"h","p":"trade","l":0},{"t":"Transit / Railroad Police","c":"Protective Service","s":"33-3052","m":90230,"k":"h","p":"trade","l":0},{"t":"Animal Control Officer","c":"Protective Service","s":"33-9011","m":45660,"k":"h","p":"trade","l":0},{"t":"Crossing Guard / Flagger","c":"Protective Service","s":"33-9091","m":38110,"k":"h","p":"trade","l":0},{"t":"School Bus Monitor","c":"Protective Service","s":"33-9094","m":35110,"k":"h","p":"trade","l":0},{"t":"Chef / Head Cook","c":"Food & Hospitality","s":"35-1011","m":62460,"k":"h","p":"trade","l":1},{"t":"Food Service Supervisor","c":"Food & Hospitality","s":"35-1012","m":44080,"k":"h","p":"trade","l":1},{"t":"Restaurant Cook","c":"Food & Hospitality","s":"35-2014","m":37400,"k":"h","p":"trade","l":0},{"t":"Fast Food Cook","c":"Food & Hospitality","s":"35-2011","m":30890,"k":"h","p":"trade","l":0},{"t":"Food Preparation Worker","c":"Food & Hospitality","s":"35-2021","m":35320,"k":"h","p":"trade","l":0},{"t":"Bartender","c":"Food & Hospitality","s":"35-3011","m":34340,"k":"h","p":"trade","l":0},{"t":"Fast Food / Counter Worker","c":"Food & Hospitality","s":"35-3023","m":31200,"k":"h","p":"trade","l":0},{"t":"Waiter / Waitress","c":"Food & Hospitality","s":"35-3031","m":35240,"k":"h","p":"trade","l":0},{"t":"Dishwasher","c":"Food & Hospitality","s":"35-9021","m":34800,"k":"h","p":"trade","l":0},{"t":"Host / Hostess","c":"Food & Hospitality","s":"35-9031","m":31200,"k":"h","p":"trade","l":0},{"t":"Hotel Front Desk Clerk","c":"Food & Hospitality","s":"43-4081","m":35070,"k":"h","p":"trade","l":0},{"t":"Concierge","c":"Food & Hospitality","s":"39-6012","m":38960,"k":"h","p":"trade","l":0},{"t":"Tour / Travel Guide","c":"Food & Hospitality","s":"39-7010","m":38130,"k":"h","p":"trade","l":0},{"t":"Short Order Cook","c":"Food & Hospitality","s":"35-2015","m":35880,"k":"h","p":"trade","l":0},{"t":"Cafeteria / Institution Cook","c":"Food & Hospitality","s":"35-2012","m":37460,"k":"h","p":"trade","l":0},{"t":"Private Household Cook","c":"Food & Hospitality","s":"35-2013","m":47940,"k":"h","p":"trade","l":0},{"t":"Banquet / Non-Restaurant Server","c":"Food & Hospitality","s":"35-3041","m":35360,"k":"h","p":"trade","l":0},{"t":"Busser / Dining Room Attendant","c":"Food & Hospitality","s":"35-9011","m":33990,"k":"h","p":"trade","l":0},{"t":"Baggage Porter / Bellhop","c":"Food & Hospitality","s":"39-6011","m":37090,"k":"h","p":"trade","l":0},{"t":"Housekeeping Supervisor","c":"Cleaning & Grounds","s":"37-1011","m":49110,"k":"h","p":"trade","l":1},{"t":"Janitor / Cleaner","c":"Cleaning & Grounds","s":"37-2011","m":36840,"k":"h","p":"trade","l":0},{"t":"Housekeeper / Maid","c":"Cleaning & Grounds","s":"37-2012","m":35510,"k":"h","p":"trade","l":0},{"t":"Pest Control Worker","c":"Cleaning & Grounds","s":"37-2021","m":45240,"k":"h","p":"trade","l":0},{"t":"Landscaper / Groundskeeper","c":"Cleaning & Grounds","s":"37-3011","m":39150,"k":"h","p":"trade","l":0},{"t":"Tree Trimmer","c":"Cleaning & Grounds","s":"37-3013","m":50960,"k":"h","p":"trade","l":0},{"t":"Landscaping Supervisor","c":"Cleaning & Grounds","s":"37-1012","m":58430,"k":"h","p":"trade","l":1},{"t":"Animal Trainer","c":"Personal Care & Service","s":"39-2011","m":39980,"k":"h","p":"trade","l":0},{"t":"Animal Caretaker / Groomer","c":"Personal Care & Service","s":"39-2021","m":35360,"k":"h","p":"trade","l":0},{"t":"Funeral Director / Mortician","c":"Personal Care & Service","s":"39-4031","m":55020,"k":"h","p":"trade","l":0},{"t":"Barber","c":"Personal Care & Service","s":"39-5011","m":38210,"k":"h","p":"trade","l":0},{"t":"Hairstylist / Cosmetologist","c":"Personal Care & Service","s":"39-5012","m":35800,"k":"h","p":"trade","l":0},{"t":"Makeup Artist (Theatrical)","c":"Personal Care & Service","s":"39-5091","m":97160,"k":"h","p":"trade","l":0},{"t":"Manicurist / Pedicurist","c":"Personal Care & Service","s":"39-5092","m":35760,"k":"h","p":"trade","l":0},{"t":"Skincare Specialist / Esthetician","c":"Personal Care & Service","s":"39-5094","m":45320,"k":"h","p":"trade","l":0},{"t":"Childcare Worker / Nanny","c":"Personal Care & Service","s":"39-9011","m":34990,"k":"h","p":"trade","l":0},{"t":"Fitness Trainer / Instructor","c":"Personal Care & Service","s":"39-9031","m":47150,"k":"h","p":"trade","l":0},{"t":"Recreation Worker","c":"Personal Care & Service","s":"39-9032","m":36570,"k":"h","p":"trade","l":0},{"t":"Casino Dealer","c":"Personal Care & Service","s":"39-3011","m":34320,"k":"h","p":"trade","l":0},{"t":"Casino / Gaming Supervisor","c":"Personal Care & Service","s":"39-1013","m":63810,"k":"h","p":"trade","l":1},{"t":"Usher / Ticket Taker","c":"Personal Care & Service","s":"39-3031","m":32910,"k":"h","p":"trade","l":0},{"t":"Amusement Park Attendant","c":"Personal Care & Service","s":"39-3091","m":32160,"k":"h","p":"trade","l":0},{"t":"Embalmer","c":"Personal Care & Service","s":"39-4011","m":58780,"k":"h","p":"trade","l":0},{"t":"Funeral Attendant","c":"Personal Care & Service","s":"39-4021","m":35690,"k":"h","p":"trade","l":0},{"t":"Shampooer","c":"Personal Care & Service","s":"39-5093","m":32590,"k":"h","p":"trade","l":0},{"t":"Residential Advisor / Dorm Manager","c":"Personal Care & Service","s":"39-9041","m":42240,"k":"h","p":"trade","l":0},{"t":"Personal Service Supervisor (salon, spa)","c":"Personal Care & Service","s":"39-1022","m":48590,"k":"h","p":"trade","l":1},{"t":"Recreation Supervisor","c":"Personal Care & Service","s":"39-1014","m":48550,"k":"h","p":"trade","l":1},{"t":"Retail Supervisor / Store Manager","c":"Sales","s":"41-1011","m":48530,"k":"h","p":"wide","l":1},{"t":"Sales Supervisor (Non-Retail)","c":"Sales","s":"41-1012","m":87530,"k":"h","p":"wide","l":1},{"t":"Cashier","c":"Sales","s":"41-2011","m":32880,"k":"h","p":"wide","l":0},{"t":"Counter / Rental Clerk","c":"Sales","s":"41-2021","m":41310,"k":"h","p":"wide","l":0},{"t":"Parts Salesperson","c":"Sales","s":"41-2022","m":38630,"k":"h","p":"wide","l":0},{"t":"Retail Salesperson","c":"Sales","s":"41-2031","m":35420,"k":"h","p":"wide","l":0},{"t":"Advertising Sales Agent","c":"Sales","s":"41-3011","m":64810,"k":"h","p":"wide","l":0},{"t":"Insurance Sales Agent","c":"Sales","s":"41-3021","m":62280,"k":"h","p":"wide","l":0},{"t":"Financial Services Sales Agent / Broker","c":"Sales","s":"41-3031","m":78670,"k":"h","p":"wide","l":0},{"t":"Travel Agent","c":"Sales","s":"41-3041","m":50150,"k":"h","p":"wide","l":0},{"t":"Sales Representative (Services / B2B)","c":"Sales","s":"41-3091","m":69990,"k":"h","p":"wide","l":0},{"t":"Sales Rep, Wholesale & Manufacturing","c":"Sales","s":"41-4012","m":72070,"k":"h","p":"wide","l":0},{"t":"Sales Rep, Technical & Scientific Products","c":"Sales","s":"41-4011","m":104920,"k":"h","p":"wide","l":0},{"t":"Real Estate Broker","c":"Sales","s":"41-9021","m":73220,"k":"h","p":"wide","l":0},{"t":"Real Estate Agent","c":"Sales","s":"41-9022","m":52830,"k":"h","p":"wide","l":0},{"t":"Sales Engineer","c":"Sales","s":"41-9031","m":124900,"k":"h","p":"wide","l":0},{"t":"Telemarketer","c":"Sales","s":"41-9041","m":35440,"k":"h","p":"wide","l":0},{"t":"Model","c":"Sales","s":"41-9012","m":48460,"k":"h","p":"wide","l":0},{"t":"Product Promoter / Demonstrator","c":"Sales","s":"41-9011","m":39330,"k":"h","p":"wide","l":0},{"t":"Street Vendor / Door-to-Door Sales","c":"Sales","s":"41-9091","m":41370,"k":"h","p":"wide","l":0},{"t":"Office / Admin Supervisor (Team Lead)","c":"Office, Admin & Customer Support","s":"43-1011","m":69490,"k":"h","p":"trade","l":1},{"t":"Switchboard / Answering Service Operator","c":"Office, Admin & Customer Support","s":"43-2011","m":38630,"k":"h","p":"trade","l":0},{"t":"Bill & Account Collector","c":"Office, Admin & Customer Support","s":"43-3011","m":47030,"k":"h","p":"trade","l":0},{"t":"Billing & Posting Clerk","c":"Office, Admin & Customer Support","s":"43-3021","m":48510,"k":"h","p":"trade","l":0},{"t":"Bookkeeping / Accounting Clerk","c":"Office, Admin & Customer Support","s":"43-3031","m":50670,"k":"h","p":"trade","l":0},{"t":"Payroll & Timekeeping Clerk","c":"Office, Admin & Customer Support","s":"43-3051","m":58260,"k":"h","p":"trade","l":0},{"t":"Bank Teller","c":"Office, Admin & Customer Support","s":"43-3071","m":43040,"k":"h","p":"trade","l":0},{"t":"Court / Municipal Clerk","c":"Office, Admin & Customer Support","s":"43-4031","m":48690,"k":"h","p":"trade","l":0},{"t":"Customer Service Representative","c":"Office, Admin & Customer Support","s":"43-4051","m":44780,"k":"h","p":"trade","l":0},{"t":"Loan Interviewer / Clerk","c":"Office, Admin & Customer Support","s":"43-4131","m":50020,"k":"h","p":"trade","l":0},{"t":"HR Assistant","c":"Office, Admin & Customer Support","s":"43-4161","m":50610,"k":"h","p":"trade","l":0},{"t":"Receptionist","c":"Office, Admin & Customer Support","s":"43-4171","m":38000,"k":"h","p":"trade","l":0},{"t":"Reservation / Ticket Agent","c":"Office, Admin & Customer Support","s":"43-4181","m":44390,"k":"h","p":"trade","l":0},{"t":"Dispatcher","c":"Office, Admin & Customer Support","s":"43-5032","m":50340,"k":"h","p":"trade","l":0},{"t":"Emergency (911) Dispatcher","c":"Office, Admin & Customer Support","s":"43-5031","m":53040,"k":"h","p":"trade","l":0},{"t":"Courier / Messenger","c":"Office, Admin & Customer Support","s":"43-5021","m":39210,"k":"h","p":"trade","l":0},{"t":"Postal Mail Carrier","c":"Office, Admin & Customer Support","s":"43-5052","m":60550,"k":"h","p":"trade","l":0},{"t":"Production Planning / Expediting Clerk","c":"Office, Admin & Customer Support","s":"43-5061","m":59650,"k":"h","p":"trade","l":0},{"t":"Shipping, Receiving & Inventory Clerk","c":"Office, Admin & Customer Support","s":"43-5071","m":45260,"k":"h","p":"trade","l":0},{"t":"Executive Assistant","c":"Office, Admin & Customer Support","s":"43-6011","m":76590,"k":"h","p":"trade","l":0},{"t":"Legal Secretary","c":"Office, Admin & Customer Support","s":"43-6012","m":55580,"k":"h","p":"trade","l":0},{"t":"Medical Secretary","c":"Office, Admin & Customer Support","s":"43-6013","m":45930,"k":"h","p":"trade","l":0},{"t":"Administrative Assistant / Virtual Assistant","c":"Office, Admin & Customer Support","s":"43-6014","m":47550,"k":"h","p":"trade","l":0},{"t":"Data Entry Clerk","c":"Office, Admin & Customer Support","s":"43-9021","m":41350,"k":"h","p":"trade","l":0},{"t":"Insurance Claims Clerk","c":"Office, Admin & Customer Support","s":"43-9041","m":49230,"k":"h","p":"trade","l":0},{"t":"General Office Clerk","c":"Office, Admin & Customer Support","s":"43-9061","m":45010,"k":"h","p":"trade","l":0},{"t":"Telephone Operator","c":"Office, Admin & Customer Support","s":"43-2021","m":41750,"k":"h","p":"trade","l":0},{"t":"Procurement Clerk","c":"Office, Admin & Customer Support","s":"43-3061","m":50590,"k":"h","p":"trade","l":0},{"t":"Brokerage Clerk","c":"Office, Admin & Customer Support","s":"43-4011","m":65750,"k":"h","p":"trade","l":0},{"t":"Correspondence Clerk","c":"Office, Admin & Customer Support","s":"43-4021","m":46800,"k":"h","p":"trade","l":0},{"t":"Credit Authorizer / Checker","c":"Office, Admin & Customer Support","s":"43-4041","m":50090,"k":"h","p":"trade","l":0},{"t":"Government Eligibility Interviewer","c":"Office, Admin & Customer Support","s":"43-4061","m":54200,"k":"h","p":"trade","l":0},{"t":"File Clerk","c":"Office, Admin & Customer Support","s":"43-4071","m":43600,"k":"h","p":"trade","l":0},{"t":"Survey Interviewer","c":"Office, Admin & Customer Support","s":"43-4111","m":45930,"k":"h","p":"trade","l":0},{"t":"Library Assistant","c":"Office, Admin & Customer Support","s":"43-4121","m":36900,"k":"h","p":"trade","l":0},{"t":"New Accounts Clerk (bank)","c":"Office, Admin & Customer Support","s":"43-4141","m":47670,"k":"h","p":"trade","l":0},{"t":"Order Clerk","c":"Office, Admin & Customer Support","s":"43-4151","m":46180,"k":"h","p":"trade","l":0},{"t":"Postal Service Clerk","c":"Office, Admin & Customer Support","s":"43-5051","m":62130,"k":"h","p":"trade","l":0},{"t":"Postal Mail Sorter","c":"Office, Admin & Customer Support","s":"43-5053","m":58470,"k":"h","p":"trade","l":0},{"t":"Utility Meter Reader","c":"Office, Admin & Customer Support","s":"43-5041","m":48150,"k":"h","p":"trade","l":0},{"t":"Weigher / Checker (recordkeeping)","c":"Office, Admin & Customer Support","s":"43-5111","m":46380,"k":"h","p":"trade","l":0},{"t":"Typist / Word Processor","c":"Office, Admin & Customer Support","s":"43-9022","m":49280,"k":"h","p":"trade","l":0},{"t":"Desktop Publisher","c":"Office, Admin & Customer Support","s":"43-9031","m":55290,"k":"h","p":"trade","l":0},{"t":"Mail Clerk","c":"Office, Admin & Customer Support","s":"43-9051","m":39290,"k":"h","p":"trade","l":0},{"t":"Proofreader","c":"Office, Admin & Customer Support","s":"43-9081","m":51130,"k":"h","p":"trade","l":0},{"t":"Statistical Assistant","c":"Office, Admin & Customer Support","s":"43-9111","m":50340,"k":"h","p":"trade","l":0},{"t":"Cargo & Freight Agent","c":"Office, Admin & Customer Support","s":"43-5011","m":52270,"k":"h","p":"trade","l":0},{"t":"Farm Supervisor","c":"Farming & Forestry","s":"45-1011","m":59320,"k":"h","p":"trade","l":1},{"t":"Agricultural Inspector","c":"Farming & Forestry","s":"45-2011","m":49940,"k":"h","p":"trade","l":0},{"t":"Agricultural Equipment Operator","c":"Farming & Forestry","s":"45-2091","m":41720,"k":"h","p":"trade","l":0},{"t":"Farmworker (Crops)","c":"Farming & Forestry","s":"45-2092","m":35670,"k":"h","p":"trade","l":0},{"t":"Logging Worker","c":"Farming & Forestry","s":"45-4020","m":49670,"k":"h","p":"trade","l":0},{"t":"Animal Breeder","c":"Farming & Forestry","s":"45-2021","m":51130,"k":"h","p":"trade","l":0},{"t":"Agricultural Grader / Sorter","c":"Farming & Forestry","s":"45-2041","m":35730,"k":"h","p":"trade","l":0},{"t":"Farmworker (Livestock)","c":"Farming & Forestry","s":"45-2093","m":36670,"k":"h","p":"trade","l":0},{"t":"Tree Faller","c":"Farming & Forestry","s":"45-4021","m":52100,"k":"h","p":"trade","l":0},{"t":"Forest & Conservation Worker","c":"Farming & Forestry","s":"45-4011","m":43680,"k":"h","p":"trade","l":0},{"t":"Construction Supervisor / Foreman","c":"Construction & Trades","s":"47-1011","m":79910,"k":"h","p":"trade","l":1},{"t":"Brickmason / Blockmason","c":"Construction & Trades","s":"47-2021","m":62130,"k":"h","p":"trade","l":0},{"t":"Carpenter","c":"Construction & Trades","s":"47-2031","m":60570,"k":"h","p":"trade","l":0},{"t":"Tile & Stone Setter","c":"Construction & Trades","s":"47-2044","m":55680,"k":"h","p":"trade","l":0},{"t":"Cement Mason / Concrete Finisher","c":"Construction & Trades","s":"47-2051","m":57010,"k":"h","p":"trade","l":0},{"t":"Construction Laborer","c":"Construction & Trades","s":"47-2061","m":47130,"k":"h","p":"trade","l":0},{"t":"Heavy Equipment Operator","c":"Construction & Trades","s":"47-2073","m":59860,"k":"h","p":"trade","l":0},{"t":"Drywall Installer","c":"Construction & Trades","s":"47-2081","m":58930,"k":"h","p":"trade","l":0},{"t":"Electrician","c":"Construction & Trades","s":"47-2111","m":63190,"k":"h","p":"trade","l":0},{"t":"Painter (Construction)","c":"Construction & Trades","s":"47-2141","m":49400,"k":"h","p":"trade","l":0},{"t":"Plumber / Pipefitter","c":"Construction & Trades","s":"47-2152","m":63790,"k":"h","p":"trade","l":0},{"t":"Electrician's Helper","c":"Construction & Trades","s":"47-3013","m":42660,"k":"h","p":"trade","l":0},{"t":"Carpenter's Helper","c":"Construction & Trades","s":"47-3012","m":43780,"k":"h","p":"trade","l":0},{"t":"Solar Panel Installer","c":"Construction & Trades","s":"47-2231","m":53140,"k":"a","p":"trade","l":0},{"t":"Stonemason","c":"Construction & Trades","s":"47-2022","m":57390,"k":"h","p":"trade","l":0},{"t":"Carpet Installer","c":"Construction & Trades","s":"47-2041","m":50340,"k":"h","p":"trade","l":0},{"t":"Floor Layer","c":"Construction & Trades","s":"47-2042","m":56470,"k":"h","p":"trade","l":0},{"t":"Terrazzo Worker","c":"Construction & Trades","s":"47-2053","m":76170,"k":"h","p":"trade","l":0},{"t":"Paving Equipment Operator","c":"Construction & Trades","s":"47-2071","m":53330,"k":"h","p":"trade","l":0},{"t":"Pile Driver Operator","c":"Construction & Trades","s":"47-2072","m":73300,"k":"h","p":"trade","l":0},{"t":"Drywall Taper","c":"Construction & Trades","s":"47-2082","m":68270,"k":"h","p":"trade","l":0},{"t":"Insulation Worker","c":"Construction & Trades","s":"47-2131","m":49130,"k":"h","p":"trade","l":0},{"t":"Paperhanger","c":"Construction & Trades","s":"47-2142","m":52150,"k":"h","p":"trade","l":0},{"t":"Pipelayer","c":"Construction & Trades","s":"47-2151","m":49000,"k":"h","p":"trade","l":0},{"t":"Mason's Helper","c":"Construction & Trades","s":"47-3011","m":47550,"k":"h","p":"trade","l":0},{"t":"Painter's Helper","c":"Construction & Trades","s":"47-3014","m":40480,"k":"h","p":"trade","l":0},{"t":"Plumber's Helper","c":"Construction & Trades","s":"47-3015","m":42350,"k":"h","p":"trade","l":0},{"t":"Roofer's Helper","c":"Construction & Trades","s":"47-3016","m":44160,"k":"h","p":"trade","l":0},{"t":"Telecom Equipment Installer","c":"Installation, Maintenance & Repair","s":"49-2022","m":63900,"k":"h","p":"trade","l":0},{"t":"Avionics Technician","c":"Installation, Maintenance & Repair","s":"49-2091","m":82280,"k":"h","p":"trade","l":0},{"t":"Security & Fire Alarm Installer","c":"Installation, Maintenance & Repair","s":"49-2098","m":60070,"k":"h","p":"trade","l":0},{"t":"Aircraft Mechanic","c":"Installation, Maintenance & Repair","s":"49-3011","m":79870,"k":"h","p":"trade","l":0},{"t":"Auto Body Repairer","c":"Installation, Maintenance & Repair","s":"49-3021","m":54890,"k":"h","p":"trade","l":0},{"t":"Auto Mechanic / Service Technician","c":"Installation, Maintenance & Repair","s":"49-3023","m":50630,"k":"h","p":"trade","l":0},{"t":"Diesel / Truck Mechanic","c":"Installation, Maintenance & Repair","s":"49-3031","m":61780,"k":"h","p":"trade","l":0},{"t":"Heavy Equipment Mechanic","c":"Installation, Maintenance & Repair","s":"49-3042","m":65520,"k":"h","p":"trade","l":0},{"t":"HVAC Technician","c":"Installation, Maintenance & Repair","s":"49-9021","m":61010,"k":"h","p":"trade","l":0},{"t":"Industrial Machinery Mechanic","c":"Installation, Maintenance & Repair","s":"49-9041","m":64520,"k":"h","p":"trade","l":0},{"t":"Millwright","c":"Installation, Maintenance & Repair","s":"49-9044","m":65710,"k":"h","p":"trade","l":0},{"t":"Power Line Installer / Lineworker","c":"Installation, Maintenance & Repair","s":"49-9051","m":95330,"k":"h","p":"trade","l":0},{"t":"Telecom Line Installer","c":"Installation, Maintenance & Repair","s":"49-9052","m":74320,"k":"h","p":"trade","l":0},{"t":"Medical Equipment Repairer","c":"Installation, Maintenance & Repair","s":"49-9062","m":61650,"k":"h","p":"trade","l":0},{"t":"Locksmith","c":"Installation, Maintenance & Repair","s":"49-9094","m":51330,"k":"h","p":"trade","l":0},{"t":"Maintenance & Repair Worker (General)","c":"Installation, Maintenance & Repair","s":"49-9071","m":49590,"k":"h","p":"trade","l":0},{"t":"Wind Turbine Technician","c":"Installation, Maintenance & Repair","s":"49-9081","m":64120,"k":"a","p":"trade","l":0},{"t":"Cell Tower / Radio Equipment Installer","c":"Installation, Maintenance & Repair","s":"49-2021","m":63520,"k":"h","p":"trade","l":0},{"t":"Electric Motor Repairer","c":"Installation, Maintenance & Repair","s":"49-2092","m":56200,"k":"h","p":"trade","l":0},{"t":"Substation / Powerhouse Electrical Repairer","c":"Installation, Maintenance & Repair","s":"49-2095","m":103020,"k":"h","p":"trade","l":0},{"t":"Industrial Electronics Repairer","c":"Installation, Maintenance & Repair","s":"49-2094","m":74090,"k":"h","p":"trade","l":0},{"t":"Audiovisual Equipment Installer","c":"Installation, Maintenance & Repair","s":"49-2097","m":52600,"k":"h","p":"trade","l":0},{"t":"Auto Glass Installer","c":"Installation, Maintenance & Repair","s":"49-3022","m":47630,"k":"h","p":"trade","l":0},{"t":"Farm Equipment Mechanic","c":"Installation, Maintenance & Repair","s":"49-3041","m":56560,"k":"h","p":"trade","l":0},{"t":"Rail Car Repairer","c":"Installation, Maintenance & Repair","s":"49-3043","m":67520,"k":"h","p":"trade","l":0},{"t":"Boat Mechanic","c":"Installation, Maintenance & Repair","s":"49-3051","m":57550,"k":"h","p":"trade","l":0},{"t":"Motorcycle Mechanic","c":"Installation, Maintenance & Repair","s":"49-3052","m":48570,"k":"h","p":"trade","l":0},{"t":"Small Engine Mechanic","c":"Installation, Maintenance & Repair","s":"49-3053","m":47880,"k":"h","p":"trade","l":0},{"t":"Bicycle Repairer","c":"Installation, Maintenance & Repair","s":"49-3091","m":42790,"k":"h","p":"trade","l":0},{"t":"RV Technician","c":"Installation, Maintenance & Repair","s":"49-3092","m":52000,"k":"h","p":"trade","l":0},{"t":"Tire Repairer / Changer","c":"Installation, Maintenance & Repair","s":"49-3093","m":37710,"k":"h","p":"trade","l":0},{"t":"Garage Door Repairer","c":"Installation, Maintenance & Repair","s":"49-9011","m":55720,"k":"h","p":"trade","l":0},{"t":"Home Appliance Repairer","c":"Installation, Maintenance & Repair","s":"49-9031","m":50980,"k":"h","p":"trade","l":0},{"t":"Machinery Maintenance Worker","c":"Installation, Maintenance & Repair","s":"49-9043","m":60840,"k":"h","p":"trade","l":0},{"t":"Camera Repairer","c":"Installation, Maintenance & Repair","s":"49-9061","m":52730,"k":"h","p":"trade","l":0},{"t":"Musical Instrument Repairer / Tuner","c":"Installation, Maintenance & Repair","s":"49-9063","m":46430,"k":"h","p":"trade","l":0},{"t":"Watch & Clock Repairer","c":"Installation, Maintenance & Repair","s":"49-9064","m":67230,"k":"h","p":"trade","l":0},{"t":"Vending Machine Servicer","c":"Installation, Maintenance & Repair","s":"49-9091","m":47440,"k":"h","p":"trade","l":0},{"t":"Commercial Diver","c":"Installation, Maintenance & Repair","s":"49-9092","m":72990,"k":"h","p":"trade","l":0},{"t":"Rigger","c":"Installation, Maintenance & Repair","s":"49-9096","m":62650,"k":"h","p":"trade","l":0},{"t":"Railway Signal & Track Repairer","c":"Installation, Maintenance & Repair","s":"49-9097","m":92460,"k":"h","p":"trade","l":0},{"t":"Mobile Home Installer","c":"Installation, Maintenance & Repair","s":"49-9095","m":45990,"k":"h","p":"trade","l":0},{"t":"Maintenance Helper","c":"Installation, Maintenance & Repair","s":"49-9098","m":39620,"k":"h","p":"trade","l":0},{"t":"Production Supervisor","c":"Production & Manufacturing","s":"51-1011","m":74450,"k":"a","p":"trade","l":1},{"t":"Machinist","c":"Production & Manufacturing","s":"51-4041","m":58750,"k":"a","p":"trade","l":0},{"t":"Welder","c":"Production & Manufacturing","s":"51-4121","m":53750,"k":"a","p":"trade","l":0},{"t":"Quality Inspector / Tester","c":"Production & Manufacturing","s":"51-9061","m":48570,"k":"a","p":"trade","l":0},{"t":"Baker","c":"Production & Manufacturing","s":"51-3011","m":37160,"k":"a","p":"trade","l":0},{"t":"Butcher / Meat Cutter","c":"Production & Manufacturing","s":"51-3021","m":40140,"k":"a","p":"trade","l":0},{"t":"Sewing Machine Operator","c":"Production & Manufacturing","s":"51-6031","m":36670,"k":"a","p":"trade","l":0},{"t":"Packaging Machine Operator","c":"Production & Manufacturing","s":"51-9111","m":43220,"k":"a","p":"trade","l":0},{"t":"CNC Machine Operator","c":"Production & Manufacturing","s":"51-9161","m":50690,"k":"a","p":"trade","l":0},{"t":"Assembly Line Worker (Team Assembler)","c":"Production & Manufacturing","s":"51-2092","m":44650,"k":"a","p":"trade","l":0},{"t":"Laundry / Dry-Cleaning Worker","c":"Production & Manufacturing","s":"51-6011","m":34890,"k":"a","p":"trade","l":0},{"t":"Printing Press Operator","c":"Production & Manufacturing","s":"51-5112","m":45780,"k":"a","p":"trade","l":0},{"t":"Airline Pilot","c":"Transportation & Logistics","s":"53-2011","m":232140,"k":"a","p":"trade","l":0},{"t":"Air Traffic Controller","c":"Transportation & Logistics","s":"53-2021","m":148080,"k":"a","p":"trade","l":0},{"t":"Flight Attendant","c":"Transportation & Logistics","s":"53-2031","m":63580,"k":"a","p":"trade","l":0},{"t":"Heavy Truck Driver","c":"Transportation & Logistics","s":"53-3032","m":58640,"k":"a","p":"trade","l":0},{"t":"Delivery / Light Truck Driver","c":"Transportation & Logistics","s":"53-3033","m":44860,"k":"a","p":"trade","l":0},{"t":"Taxi / Rideshare Driver","c":"Transportation & Logistics","s":"53-3054","m":42100,"k":"a","p":"trade","l":0},{"t":"Forklift Operator","c":"Transportation & Logistics","s":"53-7051","m":46420,"k":"a","p":"trade","l":0},{"t":"Warehouse Laborer / Material Mover","c":"Transportation & Logistics","s":"53-7062","m":40240,"k":"a","p":"trade","l":0},{"t":"Stocker / Order Picker","c":"Transportation & Logistics","s":"53-7065","m":37330,"k":"a","p":"trade","l":0},{"t":"Bus Driver (Transit / Intercity)","c":"Transportation & Logistics","s":"53-3052","m":59050,"k":"a","p":"trade","l":0},{"t":"School Bus Driver","c":"Transportation & Logistics","s":"53-3051","m":47920,"k":"a","p":"trade","l":0},{"t":"Ship Captain / Mate / Marine Pilot","c":"Transportation & Logistics","s":"53-5021","m":92460,"k":"a","p":"trade","l":0},{"t":"Seafarer / Sailor / Marine Oiler","c":"Transportation & Logistics","s":"53-5011","m":51520,"k":"a","p":"trade","l":0},{"t":"Packer / Packager (Hand)","c":"Transportation & Logistics","s":"53-7064","m":36280,"k":"a","p":"trade","l":0},{"t":"Garbage / Recycling Collector","c":"Transportation & Logistics","s":"53-7081","m":49690,"k":"a","p":"trade","l":0},{"t":"Data Engineer","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0,"v":"Database Architect"},{"t":"Data Architect","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0,"v":"Database Architect"},{"t":"Data Warehouse Engineer","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0,"v":"Database Architect"},{"t":"ETL Developer","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0,"v":"Database Architect"},{"t":"Big Data Engineer","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0,"v":"Database Architect"},{"t":"Analytics Engineer","c":"Computer & IT","s":"15-1243","m":139510,"k":"h","p":"pro","l":0,"v":"Database Architect"},{"t":"Database Developer","c":"Computer & IT","s":"15-1242","m":104620,"k":"h","p":"pro","l":0,"v":"Database Administrator"},{"t":"Data Analyst","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"Business Intelligence (BI) Analyst","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"BI Developer","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"Reporting Analyst","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"Machine Learning Engineer","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"AI Engineer","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"AI / ML Specialist","c":"Computer & IT","s":"15-2051","m":120220,"k":"h","p":"pro","l":0,"v":"Data Scientist"},{"t":"Cloud Engineer","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Cloud Architect","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"DevOps Engineer","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Site Reliability Engineer (SRE)","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Solutions Architect","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Systems Engineer","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"IT Project Manager","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Blockchain Developer","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Penetration Tester / Ethical Hacker","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Digital Forensics Analyst","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Web Administrator","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Salesforce / CRM Administrator","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"ERP / SAP Consultant","c":"Computer & IT","s":"15-1299","m":116580,"k":"h","p":"pro","l":0,"v":"IT Specialist (other computer occupations)"},{"t":"Front-End Developer","c":"Computer & IT","s":"15-1254","m":92640,"k":"h","p":"pro","l":0,"v":"Web Developer"},{"t":"WordPress / Shopify Developer","c":"Computer & IT","s":"15-1254","m":92640,"k":"h","p":"pro","l":0,"v":"Web Developer"},{"t":"Back-End Developer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"Full-Stack Developer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"Mobile App Developer (iOS / Android)","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"Game Developer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"Embedded Software Engineer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"RPA / Automation Developer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"Software Architect","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"Fintech Engineer","c":"Computer & IT","s":"15-1252","m":135990,"k":"h","p":"pro","l":0,"v":"Software Developer / Engineer"},{"t":"QA Automation Engineer","c":"Computer & IT","s":"15-1253","m":104290,"k":"h","p":"pro","l":0,"v":"QA Analyst / Software Tester"},{"t":"Manual QA Tester","c":"Computer & IT","s":"15-1253","m":104290,"k":"h","p":"pro","l":0,"v":"QA Analyst / Software Tester"},{"t":"Cybersecurity Analyst","c":"Computer & IT","s":"15-1212","m":129190,"k":"h","p":"pro","l":0,"v":"Information Security Analyst"},{"t":"SOC Analyst","c":"Computer & IT","s":"15-1212","m":129190,"k":"h","p":"pro","l":0,"v":"Information Security Analyst"},{"t":"Security Engineer","c":"Computer & IT","s":"15-1212","m":129190,"k":"h","p":"pro","l":0,"v":"Information Security Analyst"},{"t":"Network Engineer","c":"Computer & IT","s":"15-1241","m":134060,"k":"h","p":"pro","l":0,"v":"Network Architect"},{"t":"NOC Engineer","c":"Computer & IT","s":"15-1231","m":76210,"k":"h","p":"pro","l":0,"v":"Network Support Specialist"},{"t":"Technical Support Engineer","c":"Computer & IT","s":"15-1231","m":76210,"k":"h","p":"pro","l":0,"v":"Network Support Specialist"},{"t":"Desktop Support Technician","c":"Computer & IT","s":"15-1232","m":61860,"k":"h","p":"pro","l":0,"v":"IT Support / Help Desk Specialist"},{"t":"Technical Support Representative (BPO)","c":"Computer & IT","s":"15-1232","m":61860,"k":"h","p":"pro","l":0,"v":"IT Support / Help Desk Specialist"},{"t":"System Administrator","c":"Computer & IT","s":"15-1244","m":99130,"k":"h","p":"pro","l":0,"v":"Network & Systems Administrator"},{"t":"Business Analyst (IT)","c":"Computer & IT","s":"15-1211","m":105850,"k":"h","p":"pro","l":0,"v":"Computer Systems Analyst"},{"t":"UX Researcher","c":"Computer & IT","s":"15-1255","m":104000,"k":"h","p":"pro","l":0,"v":"UI/UX & Digital Interface Designer"},{"t":"Product Designer","c":"Computer & IT","s":"15-1255","m":104000,"k":"h","p":"pro","l":0,"v":"UI/UX & Digital Interface Designer"},{"t":"Business Analyst","c":"Business & Finance","s":"13-1111","m":101860,"k":"h","p":"pro","l":0,"v":"Management Analyst / Consultant"},{"t":"Operations Analyst","c":"Business & Finance","s":"13-1111","m":101860,"k":"h","p":"pro","l":0,"v":"Management Analyst / Consultant"},{"t":"Strategy Consultant","c":"Business & Finance","s":"13-1111","m":101860,"k":"h","p":"pro","l":0,"v":"Management Analyst / Consultant"},{"t":"Product Manager","c":"Management","s":"11-2021","m":166800,"k":"h","p":"pro","l":2,"v":"Marketing Manager"},{"t":"Brand Manager","c":"Management","s":"11-2021","m":166800,"k":"h","p":"pro","l":2,"v":"Marketing Manager"},{"t":"Scrum Master / Agile Coach","c":"Business & Finance","s":"13-1082","m":102320,"k":"h","p":"pro","l":0,"v":"Project Manager"},{"t":"Program Manager","c":"Business & Finance","s":"13-1082","m":102320,"k":"h","p":"pro","l":0,"v":"Project Manager"},{"t":"FP&A Analyst","c":"Business & Finance","s":"13-2051","m":102750,"k":"h","p":"pro","l":0,"v":"Financial / Investment Analyst"},{"t":"Treasury Analyst","c":"Business & Finance","s":"13-2051","m":102750,"k":"h","p":"pro","l":0,"v":"Financial / Investment Analyst"},{"t":"Tax Accountant","c":"Business & Finance","s":"13-2011","m":83680,"k":"h","p":"pro","l":0,"v":"Accountant / Auditor"},{"t":"Internal Auditor","c":"Business & Finance","s":"13-2011","m":83680,"k":"h","p":"pro","l":0,"v":"Accountant / Auditor"},{"t":"Financial Controller","c":"Management","s":"11-3031","m":166570,"k":"h","p":"pro","l":2,"v":"Financial Manager"},{"t":"Accounts Payable / Receivable Specialist","c":"Office, Admin & Customer Support","s":"43-3031","m":50670,"k":"h","p":"trade","l":0,"v":"Bookkeeping / Accounting Clerk"},{"t":"Payroll Specialist","c":"Office, Admin & Customer Support","s":"43-3051","m":58260,"k":"h","p":"trade","l":0,"v":"Payroll & Timekeeping Clerk"},{"t":"Collections Agent","c":"Office, Admin & Customer Support","s":"43-3011","m":47030,"k":"h","p":"trade","l":0,"v":"Bill & Account Collector"},{"t":"Procurement Specialist","c":"Business & Finance","s":"13-1020","m":77710,"k":"h","p":"pro","l":0,"v":"Buyer / Purchasing Agent"},{"t":"Supply Chain Analyst","c":"Business & Finance","s":"13-1081","m":82330,"k":"h","p":"pro","l":0,"v":"Logistician"},{"t":"Logistics Coordinator","c":"Business & Finance","s":"13-1081","m":82330,"k":"h","p":"pro","l":0,"v":"Logistician"},{"t":"Supply Chain Manager","c":"Management","s":"11-3071","m":107220,"k":"h","p":"pro","l":2,"v":"Logistics / Distribution Manager"},{"t":"Talent Acquisition Specialist","c":"Business & Finance","s":"13-1071","m":75940,"k":"h","p":"pro","l":0,"v":"HR Specialist / Recruiter"},{"t":"HR Generalist","c":"Business & Finance","s":"13-1071","m":75940,"k":"h","p":"pro","l":0,"v":"HR Specialist / Recruiter"},{"t":"HR Business Partner","c":"Business & Finance","s":"13-1071","m":75940,"k":"h","p":"pro","l":0,"v":"HR Specialist / Recruiter"},{"t":"Corporate Trainer / L&D Specialist","c":"Business & Finance","s":"13-1151","m":69280,"k":"h","p":"pro","l":0,"v":"Training & Development Specialist"},{"t":"BPO Trainer","c":"Business & Finance","s":"13-1151","m":69280,"k":"h","p":"pro","l":0,"v":"Training & Development Specialist"},{"t":"Workforce Management (WFM) Analyst","c":"Computer & IT","s":"15-2031","m":88940,"k":"h","p":"pro","l":0,"v":"Operations Research Analyst"},{"t":"Compliance Analyst","c":"Business & Finance","s":"13-1041","m":80720,"k":"h","p":"pro","l":0,"v":"Compliance Officer"},{"t":"Customer Success Manager","c":"Sales","s":"41-3091","m":69990,"k":"h","p":"wide","l":0,"v":"Sales Representative (Services / B2B)"},{"t":"Account Manager","c":"Sales","s":"41-3091","m":69990,"k":"h","p":"wide","l":0,"v":"Sales Representative (Services / B2B)"},{"t":"Account Executive","c":"Sales","s":"41-3091","m":69990,"k":"h","p":"wide","l":0,"v":"Sales Representative (Services / B2B)"},{"t":"Business Development Representative (SDR)","c":"Sales","s":"41-3091","m":69990,"k":"h","p":"wide","l":0,"v":"Sales Representative (Services / B2B)"},{"t":"Inside Sales Representative","c":"Sales","s":"41-3091","m":69990,"k":"h","p":"wide","l":0,"v":"Sales Representative (Services / B2B)"},{"t":"Business Development Manager","c":"Management","s":"11-2022","m":148260,"k":"h","p":"pro","l":2,"v":"Sales Manager"},{"t":"Medical Representative (Pharma Sales)","c":"Sales","s":"41-4011","m":104920,"k":"h","p":"wide","l":0,"v":"Sales Rep, Technical & Scientific Products"},{"t":"Appointment Setter","c":"Sales","s":"41-9041","m":35440,"k":"h","p":"wide","l":0,"v":"Telemarketer"},{"t":"Digital Marketing Specialist","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0,"v":"Marketing Specialist / Market Research Analyst"},{"t":"SEO Specialist","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0,"v":"Marketing Specialist / Market Research Analyst"},{"t":"Social Media Manager","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0,"v":"Marketing Specialist / Market Research Analyst"},{"t":"Content Marketing Specialist","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0,"v":"Marketing Specialist / Market Research Analyst"},{"t":"PPC / Paid Ads Specialist","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0,"v":"Marketing Specialist / Market Research Analyst"},{"t":"Email Marketing Specialist","c":"Business & Finance","s":"13-1161","m":78770,"k":"h","p":"pro","l":0,"v":"Marketing Specialist / Market Research Analyst"},{"t":"Community Manager","c":"Arts, Design & Media","s":"27-3031","m":74760,"k":"h","p":"wide","l":0,"v":"Public Relations Specialist"},{"t":"Communications Specialist","c":"Arts, Design & Media","s":"27-3031","m":74760,"k":"h","p":"wide","l":0,"v":"Public Relations Specialist"},{"t":"Copywriter","c":"Arts, Design & Media","s":"27-3043","m":76920,"k":"h","p":"wide","l":0,"v":"Writer / Content Writer"},{"t":"Video Editor","c":"Arts, Design & Media","s":"27-4032","m":75420,"k":"h","p":"wide","l":0,"v":"Film / Video Editor"},{"t":"Videographer","c":"Arts, Design & Media","s":"27-4031","m":74980,"k":"h","p":"wide","l":0,"v":"Camera Operator"},{"t":"Motion Graphics Designer","c":"Arts, Design & Media","s":"27-1014","m":102040,"k":"h","p":"wide","l":0,"v":"Animator / Special Effects Artist"},{"t":"3D Artist","c":"Arts, Design & Media","s":"27-1014","m":102040,"k":"h","p":"wide","l":0,"v":"Animator / Special Effects Artist"},{"t":"Brand / Visual Designer","c":"Arts, Design & Media","s":"27-1024","m":62960,"k":"h","p":"wide","l":0,"v":"Graphic Designer"},{"t":"Call Center Agent","c":"Office, Admin & Customer Support","s":"43-4051","m":44780,"k":"h","p":"trade","l":0,"v":"Customer Service Representative"},{"t":"Chat Support Agent","c":"Office, Admin & Customer Support","s":"43-4051","m":44780,"k":"h","p":"trade","l":0,"v":"Customer Service Representative"},{"t":"Email Support Agent","c":"Office, Admin & Customer Support","s":"43-4051","m":44780,"k":"h","p":"trade","l":0,"v":"Customer Service Representative"},{"t":"Team Leader (Call Center / BPO)","c":"Office, Admin & Customer Support","s":"43-1011","m":69490,"k":"h","p":"trade","l":1,"v":"Office / Admin Supervisor (Team Lead)"},{"t":"Operations Manager (BPO)","c":"Management","s":"11-1021","m":105770,"k":"h","p":"pro","l":2,"v":"General & Operations Manager"},{"t":"Office Manager","c":"Management","s":"11-3012","m":114130,"k":"h","p":"pro","l":2,"v":"Administrative Services Manager"},{"t":"Executive Virtual Assistant","c":"Office, Admin & Customer Support","s":"43-6011","m":76590,"k":"h","p":"trade","l":0,"v":"Executive Assistant"},{"t":"Medical Virtual Assistant","c":"Office, Admin & Customer Support","s":"43-6013","m":45930,"k":"h","p":"trade","l":0,"v":"Medical Secretary"},{"t":"Medical Coder","c":"Healthcare Practitioners","s":"29-2072","m":51150,"k":"h","p":"pro","l":0,"v":"Medical Records / Health Information Specialist"},{"t":"Medical Biller","c":"Office, Admin & Customer Support","s":"43-3021","m":48510,"k":"h","p":"trade","l":0,"v":"Billing & Posting Clerk"},{"t":"Insurance Verification Specialist","c":"Office, Admin & Customer Support","s":"43-9041","m":49230,"k":"h","p":"trade","l":0,"v":"Insurance Claims Clerk"},{"t":"Data Encoder","c":"Office, Admin & Customer Support","s":"43-9021","m":41350,"k":"h","p":"trade","l":0,"v":"Data Entry Clerk"},{"t":"Document Controller","c":"Office, Admin & Customer Support","s":"43-4071","m":43600,"k":"h","p":"trade","l":0,"v":"File Clerk"},{"t":"ICU / ER Nurse","c":"Healthcare Practitioners","s":"29-1141","m":97550,"k":"h","p":"pro","l":0,"v":"Registered Nurse"},{"t":"Midwife","c":"Healthcare Practitioners","s":"29-1161","m":134040,"k":"h","p":"pro","l":0,"v":"Nurse Midwife"},{"t":"Medical Technologist (MedTech)","c":"Healthcare Practitioners","s":"29-2010","m":62940,"k":"h","p":"pro","l":0,"v":"Medical Lab Technologist"},{"t":"Pharmacy Assistant","c":"Healthcare Support","s":"31-9095","m":37690,"k":"h","p":"trade","l":0,"v":"Pharmacy Aide"},{"t":"Process Engineer","c":"Architecture & Engineering","s":"17-2112","m":102440,"k":"h","p":"pro","l":0,"v":"Industrial Engineer"},{"t":"Quality Engineer","c":"Architecture & Engineering","s":"17-2112","m":102440,"k":"h","p":"pro","l":0,"v":"Industrial Engineer"},{"t":"Manufacturing Engineer","c":"Architecture & Engineering","s":"17-2112","m":102440,"k":"h","p":"pro","l":0,"v":"Industrial Engineer"},{"t":"Structural Engineer","c":"Architecture & Engineering","s":"17-2051","m":100840,"k":"h","p":"pro","l":0,"v":"Civil Engineer"},{"t":"Project / Site Engineer","c":"Architecture & Engineering","s":"17-2051","m":100840,"k":"h","p":"pro","l":0,"v":"Civil Engineer"},{"t":"Geodetic Engineer","c":"Architecture & Engineering","s":"17-1022","m":75440,"k":"h","p":"pro","l":0,"v":"Surveyor"},{"t":"Renewable Energy Engineer","c":"Architecture & Engineering","s":"17-2071","m":120640,"k":"h","p":"pro","l":0,"v":"Electrical Engineer"},{"t":"Safety Officer / HSE Officer","c":"Science & Research","s":"19-5011","m":90150,"k":"h","p":"pro","l":0,"v":"Occupational Health & Safety Specialist"},{"t":"CAD Operator / Draftsman","c":"Architecture & Engineering","s":"17-3011","m":66140,"k":"h","p":"pro","l":0,"v":"Architectural / Civil Drafter"},{"t":"Aircon Technician","c":"Installation, Maintenance & Repair","s":"49-9021","m":61010,"k":"h","p":"trade","l":0,"v":"HVAC Technician"},{"t":"Mason","c":"Construction & Trades","s":"47-2021","m":62130,"k":"h","p":"trade","l":0,"v":"Brickmason / Blockmason"},{"t":"Delivery Rider","c":"Transportation & Logistics","s":"53-3033","m":44860,"k":"a","p":"trade","l":0,"v":"Delivery / Light Truck Driver"},{"t":"Barista","c":"Food & Hospitality","s":"35-3023","m":31200,"k":"h","p":"trade","l":0,"v":"Fast Food / Counter Worker"},{"t":"Housekeeping Attendant (Hotel)","c":"Cleaning & Grounds","s":"37-2012","m":35510,"k":"h","p":"trade","l":0,"v":"Housekeeper / Maid"},{"t":"Front Desk Agent (Hotel)","c":"Food & Hospitality","s":"43-4081","m":35070,"k":"h","p":"trade","l":0,"v":"Hotel Front Desk Clerk"},{"t":"Commis / Line Cook","c":"Food & Hospitality","s":"35-2014","m":37400,"k":"h","p":"trade","l":0,"v":"Restaurant Cook"},{"t":"Sous Chef","c":"Food & Hospitality","s":"35-1011","m":62460,"k":"h","p":"trade","l":1,"v":"Chef / Head Cook"},{"t":"Kitchen Helper","c":"Food & Hospitality","s":"35-2021","m":35320,"k":"h","p":"trade","l":0,"v":"Food Preparation Worker"},{"t":"Event Coordinator","c":"Business & Finance","s":"13-1121","m":61170,"k":"h","p":"pro","l":0,"v":"Event Planner"},{"t":"Online English Teacher (ESL)","c":"Education","s":"25-3011","m":61550,"k":"h","p":"trade","l":0,"v":"ESL / Adult Education Instructor"},{"t":"Daycare Teacher","c":"Education","s":"25-2011","m":38150,"k":"h","p":"trade","l":0,"v":"Preschool Teacher"},{"t":"College Instructor","c":"Education","s":"25-1099","m":103470,"k":"m","p":"trade","l":0,"v":"University Professor / Lecturer (all fields)"},{"t":"Other Management job (not listed)","c":"Management","s":null,"m":126530,"k":"g","p":"pro","l":2},{"t":"Other Business & Finance job (not listed)","c":"Business & Finance","s":null,"m":82660,"k":"g","p":"pro","l":0},{"t":"Other Computer & IT job (not listed)","c":"Computer & IT","s":null,"m":109280,"k":"g","p":"pro","l":0},{"t":"Other Architecture & Engineering job (not listed)","c":"Architecture & Engineering","s":null,"m":99530,"k":"g","p":"pro","l":0},{"t":"Other Science & Research job (not listed)","c":"Science & Research","s":null,"m":82530,"k":"g","p":"pro","l":0},{"t":"Other Community & Social Service job (not listed)","c":"Community & Social Service","s":null,"m":58300,"k":"g","p":"trade","l":0},{"t":"Other Legal job (not listed)","c":"Legal","s":null,"m":102500,"k":"g","p":"pro","l":0},{"t":"Other Education job (not listed)","c":"Education","s":null,"m":60570,"k":"g","p":"trade","l":0},{"t":"Other Arts, Design & Media job (not listed)","c":"Arts, Design & Media","s":null,"m":62750,"k":"g","p":"wide","l":0},{"t":"Other Healthcare Practitioners job (not listed)","c":"Healthcare Practitioners","s":null,"m":86530,"k":"g","p":"pro","l":0},{"t":"Other Healthcare Support job (not listed)","c":"Healthcare Support","s":null,"m":38330,"k":"g","p":"trade","l":0},{"t":"Other Protective Service job (not listed)","c":"Protective Service","s":null,"m":50090,"k":"g","p":"trade","l":0},{"t":"Other Food & Hospitality job (not listed)","c":"Food & Hospitality","s":null,"m":35050,"k":"g","p":"trade","l":0},{"t":"Other Cleaning & Grounds job (not listed)","c":"Cleaning & Grounds","s":null,"m":37690,"k":"g","p":"trade","l":0},{"t":"Other Personal Care & Service job (not listed)","c":"Personal Care & Service","s":null,"m":36420,"k":"g","p":"trade","l":0},{"t":"Other Sales job (not listed)","c":"Sales","s":null,"m":38520,"k":"g","p":"wide","l":0},{"t":"Other Office, Admin & Customer Support job (not listed)","c":"Office, Admin & Customer Support","s":null,"m":47440,"k":"g","p":"trade","l":0},{"t":"Other Farming & Forestry job (not listed)","c":"Farming & Forestry","s":null,"m":36630,"k":"g","p":"trade","l":0},{"t":"Other Construction & Trades job (not listed)","c":"Construction & Trades","s":null,"m":59550,"k":"g","p":"trade","l":0},{"t":"Other Installation, Maintenance & Repair job (not listed)","c":"Installation, Maintenance & Repair","s":null,"m":59610,"k":"g","p":"trade","l":0},{"t":"Other Production & Manufacturing job (not listed)","c":"Production & Manufacturing","s":null,"m":50388,"k":"c","p":"trade","l":0},{"t":"Other Transportation & Logistics job (not listed)","c":"Transportation & Logistics","s":null,"m":46540,"k":"c","p":"trade","l":0},{"t":"Any other job (all-occupation median)","c":"All jobs","s":null,"m":50980,"k":"g","p":"trade","l":0}];
+const DATA = {"countries":[{"n":"United States","i":"US","cur":"USD","aw":70627,"awu":70627,"src":"bls"},{"n":"Argentina","i":"AR","cur":"ARS","aw":18330000,"awu":17416,"src":"oecd"},{"n":"Australia","i":"AU","cur":"AUD","aw":103794,"awu":64388,"src":"oecd"},{"n":"Austria","i":"AT","cur":"EUR","aw":61699,"awu":64203,"src":"oecd"},{"n":"Belgium","i":"BE","cur":"EUR","aw":60841,"awu":63310,"src":"oecd"},{"n":"Brazil","i":"BR","cur":"BRL","aw":40920,"awu":6617,"src":"oecd"},{"n":"Canada","i":"CA","cur":"CAD","aw":88360,"awu":61446,"src":"oecd"},{"n":"Chile","i":"CL","cur":"CLP","aw":14074320,"awu":14179,"src":"oecd"},{"n":"China","i":"CN","cur":"CNY","aw":123756,"awu":16955,"src":"oecd"},{"n":"Colombia","i":"CO","cur":"COP","aw":30236442,"awu":6868,"src":"oecd"},{"n":"Costa Rica","i":"CR","cur":"CRC","aw":9109145,"awu":18002,"src":"oecd"},{"n":"Czechia","i":"CZ","cur":"CZK","aw":549741,"awu":23355,"src":"oecd"},{"n":"Denmark","i":"DK","cur":"DKK","aw":509093,"awu":71003,"src":"oecd"},{"n":"Estonia","i":"EE","cur":"EUR","aw":23930,"awu":24902,"src":"oecd"},{"n":"Finland","i":"FI","cur":"EUR","aw":52893,"awu":55039,"src":"oecd"},{"n":"France","i":"FR","cur":"EUR","aw":44968,"awu":46793,"src":"oecd"},{"n":"Germany","i":"DE","cur":"EUR","aw":63288,"awu":65856,"src":"oecd"},{"n":"Greece","i":"GR","cur":"EUR","aw":25198,"awu":26220,"src":"oecd"},{"n":"Hong Kong","i":"HK","cur":"HKD","aw":253094,"awu":32448,"src":"hk"},{"n":"Hungary","i":"HU","cur":"HUF","aw":8252579,"awu":20876,"src":"oecd"},{"n":"Iceland","i":"IS","cur":"ISK","aw":11811028,"awu":85469,"src":"oecd"},{"n":"India","i":"IN","cur":"INR","aw":253200,"awu":2959,"src":"oecd"},{"n":"Indonesia","i":"ID","cur":"IDR","aw":42000000,"awu":2614,"src":"oecd"},{"n":"Ireland","i":"IE","cur":"EUR","aw":64158,"awu":66762,"src":"oecd"},{"n":"Israel","i":"IL","cur":"ILS","aw":196756,"awu":53950,"src":"oecd"},{"n":"Italy","i":"IT","cur":"EUR","aw":35616,"awu":37061,"src":"oecd"},{"n":"Japan","i":"JP","cur":"JPY","aw":5426969,"awu":34600,"src":"oecd"},{"n":"Latvia","i":"LV","cur":"EUR","aw":20176,"awu":20994,"src":"oecd"},{"n":"Lithuania","i":"LT","cur":"EUR","aw":25757,"awu":26803,"src":"oecd"},{"n":"Luxembourg","i":"LU","cur":"EUR","aw":74296,"awu":77311,"src":"oecd"},{"n":"Malaysia","i":"MY","cur":"MYR","aw":43752,"awu":9564,"src":"my"},{"n":"Mexico","i":"MX","cur":"MXN","aw":199946,"awu":9657,"src":"oecd"},{"n":"Netherlands","i":"NL","cur":"EUR","aw":65782,"awu":68451,"src":"oecd"},{"n":"New Zealand","i":"NZ","cur":"NZD","aw":80019,"awu":44929,"src":"oecd"},{"n":"Norway","i":"NO","cur":"NOK","aw":763733,"awu":67456,"src":"oecd"},{"n":"Philippines","i":"PH","cur":"PHP","aw":258528,"awu":4512,"src":"ph"},{"n":"Poland","i":"PL","cur":"PLN","aw":96421,"awu":23471,"src":"oecd"},{"n":"Portugal","i":"PT","cur":"EUR","aw":22588,"awu":23505,"src":"oecd"},{"n":"Saudi Arabia","i":"SA","cur":"SAR","aw":122856,"awu":32762,"src":"oecd"},{"n":"Singapore","i":"SG","cur":"SGD","aw":80052,"awu":61272,"src":"sg"},{"n":"Slovakia","i":"SK","cur":"EUR","aw":18529,"awu":19280,"src":"oecd"},{"n":"Slovenia","i":"SI","cur":"EUR","aw":27756,"awu":28882,"src":"oecd"},{"n":"South Africa","i":"ZA","cur":"ZAR","aw":338640,"awu":17965,"src":"oecd"},{"n":"South Korea","i":"KR","cur":"KRW","aw":55002302,"awu":37333,"src":"oecd"},{"n":"Spain","i":"ES","cur":"EUR","aw":31698,"awu":32985,"src":"oecd"},{"n":"Sweden","i":"SE","cur":"SEK","aw":537302,"awu":48819,"src":"oecd"},{"n":"Switzerland","i":"CH","cur":"CHF","aw":99430,"awu":103465,"src":"oecd"},{"n":"Taiwan","i":"TW","cur":"TWD","aw":688152,"awu":22080,"src":"tw"},{"n":"Thailand","i":"TH","cur":"THB","aw":203239,"awu":5760,"src":"th"},{"n":"T\u00fcrkiye","i":"TR","cur":"TRY","aw":568151,"awu":16065,"src":"oecd"},{"n":"United Kingdom","i":"GB","cur":"GBP","aw":51310,"awu":64379,"src":"oecd"}],"fx":{"USD":{"r":1,"s":"\u2014"},"AUD":{"r":1.5504,"s":"fed"},"BRL":{"r":5.5891,"s":"fed"},"CAD":{"r":1.3973,"s":"fed"},"CNY":{"r":7.1875,"s":"fed"},"DKK":{"r":6.6137,"s":"fed"},"EUR":{"r":0.8845,"s":"fed"},"HKD":{"r":7.7956,"s":"fed"},"INR":{"r":87.1468,"s":"fed"},"JPY":{"r":149.5686,"s":"fed"},"MYR":{"r":4.2809,"s":"fed"},"MXN":{"r":19.2052,"s":"fed"},"NZD":{"r":1.7176,"s":"fed"},"NOK":{"r":10.3852,"s":"fed"},"SGD":{"r":1.3065,"s":"fed"},"ZAR":{"r":17.8782,"s":"fed"},"KRW":{"r":1421.3963,"s":"fed"},"SEK":{"r":9.806,"s":"fed"},"CHF":{"r":0.8305,"s":"fed"},"TWD":{"r":31.1663,"s":"fed"},"THB":{"r":32.8619,"s":"fed"},"GBP":{"r":0.758,"s":"fed"},"CLP":{"r":992.6,"s":"oecd"},"COP":{"r":4402.49,"s":"oecd"},"CRC":{"r":506.0,"s":"oecd"},"HUF":{"r":395.32,"s":"oecd"},"ISK":{"r":138.19,"s":"oecd"},"ILS":{"r":3.65,"s":"oecd"},"PLN":{"r":4.11,"s":"oecd"},"CZK":{"r":23.54,"s":"oecd"},"TRY":{"r":35.37,"s":"oecd"},"SAR":{"r":3.75,"s":"oecd"},"ARS":{"r":1052.5,"s":"oecd"},"IDR":{"r":16067.13,"s":"oecd"},"PHP":{"r":57.3,"s":"psa"}}};
+const C = DATA.countries, FX = DATA.fx;
+const US_AVG_BLS = 69770, US_AW_OECD = 70627;
+const PROFILES = {
+  pro:  {q:[0.606,0.774,1,1.265,1.579], label:"professional", ref:"software developers", url:"https://www.onetonline.org/link/localwages/15-1252.00"},
+  trade:{q:[0.730,0.870,1,1.172,1.442], label:"trade & service", ref:"welders", url:"https://www.mynextmove.org/profile/wages/51-4121.00"},
+  wide: {q:[0.519,0.693,1,1.363,1.752], label:"creative & sales", ref:"web developers", url:"https://www.onetonline.org/link/localwages/15-1254.00"}
+};
+const YRS=[0,3,7,12,20];
+const LEVELS=[
+  {id:0,name:"Staff",desc:"Agent, associate, specialist, technician. You do the work yourself.",base:1},
+  {id:1,name:"Team Lead / Supervisor",desc:"You lead a team of front-line staff day to day.",base:1.38},
+  {id:2,name:"Manager",desc:"You run a function or department and manage leads.",base:2.0},
+  {id:3,name:"Head / Director",desc:"You head several teams or a whole department.",base:2.84},
+  {id:4,name:"Executive",desc:"VP, C-suite, country head, business owner.",base:4.04}
+];
+const PLACES=[{id:"major",name:"Capital / big city",desc:"e.g. Metro Manila, London, Mumbai"},{id:"avg",name:"Anywhere / not sure",desc:"Uses the national average"},{id:"small",name:"Smaller city or rural",desc:"Provincial towns, countryside"}];
+const SCHEDS=[{id:"ft5",name:"Full-time, 5 days",desc:"40 hours a week",h:40,d:5,pt:false},{id:"ft6",name:"Full-time, 6 days",desc:"48 hours, same monthly pay",h:48,d:6,pt:false},{id:"pt",name:"Part-time",desc:"20 hours, pay scaled down",h:20,d:5,pt:true},{id:"custom",name:"Custom",desc:"Set your own hours and days",h:40,d:5,pt:false}];
+const EXPNAMES=[[0,"Fresh graduate / new","Just starting out"],[1,"Entry level","Learning the ropes"],[3,"Junior","Working on your own"],[5,"Mid-level","Solid and dependable"],[8,"Senior","Trusted with the hard stuff"],[13,"Expert","Go-to person in your field"],[20,"Veteran","Top of the trade"]];
+const EDU=["High school","Vocational / TESDA certificate","Associate / 2-year degree","Bachelor’s degree","Master’s degree","Doctor, law or other professional degree"];
+
+/* BLS Employment Projections 2025–35: major groups and the 20 fastest-growing occupations */
+const GROUP_GROWTH={"Healthcare Support":13.3,"Healthcare Practitioners":8.0,"Science & Research":7.5,"Community & Social Service":7.4,"Computer & IT":7.3,"Architecture & Engineering":6.8,"Management":6.2,"Business & Finance":5.5,"Installation, Maintenance & Repair":5.4,"Construction & Trades":5.1,"Food & Hospitality":4.4,"Personal Care & Service":4.4,"Transportation & Logistics":4.3,"Legal":2.9,"Cleaning & Grounds":2.6,"Arts, Design & Media":1.5,"Education":1.4,"Protective Service":1.1,"Production & Manufacturing":-0.4,"Sales":-1.4,"Farming & Forestry":-1.5,"Office, Admin & Customer Support":-4.0,"All jobs":3.5};
+const GROWTH={"Nurse Practitioner":41,"Solar Panel Installer":37,"Data Scientist":35,"Wind Turbine Technician":30,"Healthcare / Medical Services Manager":24,"Physical Therapist Assistant":23,"Psychiatric Technician":22,"Computer & Information Research Scientist":22,"Occupational Therapy Assistant":21,"Ophthalmic Medical Technician":21,"Physician Assistant":21,"Information Security Analyst":21,"Occupational Health & Safety Technician":19,"Hearing Aid Specialist":19,"Epidemiologist":19,"Occupational Health & Safety Specialist":18,"Mental Health / Substance Abuse Counselor":18,"Home Health / Personal Care Aide / Caregiver":18,"Industrial Machinery Mechanic":18};
+/* WEF Future of Jobs Report 2025 */
+const WEF_UP=/Data Scientist|Database Architect|Software Developer|Information Security|Environmental Engineer|Electrical Engineer/;
+const WEF_UP_TITLES=/Big Data|Fintech|AI |AI\/|Machine Learning|Renewable|Data Engineer|Data Analyst|Business Intelligence/;
+const WEF_DOWN=/^(Cashier|Reservation \/ Ticket Agent|Administrative Assistant \/ Virtual Assistant|Executive Assistant|Printing Press Operator|Accountant \/ Auditor|Graphic Designer|Legal Secretary|Bank Teller|Postal Service Clerk|Data Entry Clerk)$/;
+/* Overseas programs: Canada Express Entry 2026 categories, Japan Specified Skilled Worker (16 fields) */
+const ABROAD={
+  CA:{name:"Canada",cc:"CA",prog:"Express Entry 2026",u:"https://www.canada.ca/en/immigration-refugees-citizenship/news/2026/02/attracting-the-worlds-best-talent-to-fill-canadas-labour-gaps-and-build-our-economy.html",
+    match:r=>{ if(/Healthcare Practitioners|Healthcare Support|Community & Social Service/.test(r.c))return "Health care & social services";
+      if(r.c==="Education")return "Education"; if(/Computer & IT|Architecture & Engineering|Science & Research/.test(r.c))return "STEM";
+      if(/Construction & Trades|Installation, Maintenance & Repair/.test(r.c)||/Welder|Machinist/.test(r.t))return "Trades"; if(r.c==="Transportation & Logistics")return "Transport"; return null; }},
+  JP:{name:"Japan",cc:"JP",prog:"Specified Skilled Worker",u:"https://www.mofa.go.jp/mofaj/ca/fna/ssw/us/?fs=e",
+    match:r=>{ const t=r.t,c=r.c;
+      if(/Caregiver|Nursing Assistant|Home Health/.test(t))return "Nursing care"; if(/Janitor|Housekeeper|Housekeeping/.test(t))return "Building cleaning";
+      if(c==="Construction & Trades")return "Construction"; if(/Auto |Diesel|Auto Body|Mechanic \/ Service/.test(t))return "Auto repair";
+      if(/Aircraft|Avionics/.test(t))return "Aviation"; if(/Hotel|Bellhop|Concierge|Front Desk Agent/.test(t))return "Accommodation";
+      if(c==="Farming & Forestry")return /Logging|Forest|Faller/.test(t)?"Forestry":"Agriculture"; if(/Baker|Butcher|Packaging/.test(t))return "Food & beverage manufacturing";
+      if(c==="Food & Hospitality")return "Food service"; if(/Truck Driver|Bus Driver|Taxi|Delivery/.test(t))return "Automobile transport";
+      if(/Rail/.test(t))return "Railway"; if(/Welder|Machinist|CNC|Assembly|Quality Inspector|Industrial Machinery|Millwright/.test(t))return "Industrial manufacturing";
+      if(/Ship|Seafarer/.test(t))return "Shipbuilding & marine"; return null; }}
+};
+const INTERESTS=[
+  {id:"tech",name:"Technology & data",cats:["Computer & IT"]},
+  {id:"health",name:"Health & caring",cats:["Healthcare Practitioners","Healthcare Support"]},
+  {id:"biz",name:"Business & finance",cats:["Business & Finance","Management"]},
+  {id:"sales",name:"Sales & customers",cats:["Sales","Office, Admin & Customer Support"]},
+  {id:"creative",name:"Creative & media",cats:["Arts, Design & Media"]},
+  {id:"eng",name:"Engineering & science",cats:["Architecture & Engineering","Science & Research"]},
+  {id:"teach",name:"Teaching & helping people",cats:["Education","Community & Social Service"]},
+  {id:"build",name:"Building & fixing things",cats:["Construction & Trades","Installation, Maintenance & Repair","Production & Manufacturing"]},
+  {id:"hosp",name:"Hospitality, food & service",cats:["Food & Hospitality","Personal Care & Service","Cleaning & Grounds"]},
+  {id:"move",name:"Driving, travel & logistics",cats:["Transportation & Logistics"]},
+  {id:"law",name:"Law, safety & public service",cats:["Legal","Protective Service"]},
+  {id:"nature",name:"Nature & farming",cats:["Farming & Forestry"]}
+];
+const PREFS=[{id:"pay",name:"High pay",desc:"Rank by estimated salary in your country"},{id:"demand",name:"In demand",desc:"Growing jobs (BLS 2025–35, WEF 2025)"},{id:"abroad",name:"Work abroad",desc:"Listed in Canada or Japan worker programs"}];
+const ALIASES={"call center":"Call Center Agent","callcenter":"Call Center Agent","bpo":"Call Center Agent","csr":"Customer Service Representative","agent":"Call Center Agent",
+ "customer support":"Customer Service Representative","tech support":"Technical Support Representative (BPO)","helpdesk":"IT Support / Help Desk Specialist","va":"Administrative Assistant / Virtual Assistant",
+ "virtual assistant":"Administrative Assistant / Virtual Assistant","admin":"Administrative Assistant / Virtual Assistant","secretary":"Administrative Assistant / Virtual Assistant",
+ "developer":"Software Developer / Engineer","programmer":"Software Developer / Engineer","coder":"Software Developer / Engineer","dev":"Software Developer / Engineer","swe":"Software Developer / Engineer",
+ "data":"Data Engineer","ml":"Machine Learning Engineer","ai":"AI Engineer","sre":"Site Reliability Engineer (SRE)","sysadmin":"System Administrator","cloud":"Cloud Engineer","aws":"Cloud Engineer","azure":"Cloud Engineer",
+ "nurse":"Registered Nurse","doctor":"Family Medicine Physician","physician":"Family Medicine Physician","medtech":"Medical Technologist (MedTech)","teacher":"Elementary School Teacher","professor":"University Professor / Lecturer (all fields)",
+ "driver":"Delivery / Light Truck Driver","grab":"Taxi / Rideshare Driver","uber":"Taxi / Rideshare Driver","rider":"Delivery Rider","cpa":"Accountant / Auditor","bookkeeper":"Bookkeeping / Accounting Clerk",
+ "hr":"HR Generalist","recruiter":"HR Specialist / Recruiter","ux":"UI/UX & Digital Interface Designer","ui":"UI/UX & Digital Interface Designer","seo":"SEO Specialist","marketing":"Digital Marketing Specialist",
+ "qa":"QA Analyst / Software Tester","tl":"Team Leader (Call Center / BPO)","team lead":"Team Leader (Call Center / BPO)","supervisor":"Office / Admin Supervisor (Team Lead)","ops manager":"Operations Manager (BPO)",
+ "ceo":"Chief Executive","owner":"Chief Executive","pm":"Project Manager","saleslady":"Retail Salesperson","salesman":"Retail Salesperson","crew":"Fast Food / Counter Worker",
+ "kasambahay":"Housekeeper / Maid","helper":"Housekeeper / Maid","maid":"Housekeeper / Maid","yaya":"Childcare Worker / Nanny","caregiver":"Home Health / Personal Care Aide / Caregiver",
+ "seaman":"Seafarer / Sailor / Marine Oiler","seafarer":"Seafarer / Sailor / Marine Oiler","guard":"Security Guard","janitor":"Janitor / Cleaner","mechanic":"Auto Mechanic / Service Technician",
+ "aircon":"Aircon Technician","engineer":"Civil Engineer","attorney":"Lawyer","waiter":"Waiter / Waitress","designer":"Graphic Designer","editor":"Video Editor","encoder":"Data Encoder"};
+const SRC={
+  bls:{t:"U.S. Bureau of Labor Statistics, OEWS May 2025 (Table 1)",u:"https://www.bls.gov/news.release/archives/ocwage_05152026.htm"},
+  oecd:{t:"OECD, Pensions at a Glance 2025, Table 7.5: gross average wage 2024",u:"https://www.oecd.org/fr/publications/panorama-des-pensions-2025_58bd74b1-fr/full-report/average-wage_da2c17cc"},
+  ph:{t:"Philippine Statistics Authority, 2024 Occupational Wages Survey (PHP 21,544/month)",u:"https://www.bworldonline.com/labor-and-management/2025/11/28/715107/phl-monthly-full-time-wage-averages-p21544/"},
+  sg:{t:"Singapore MOM average earnings Q1 2026, via compiled table",u:"https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage"},
+  my:{t:"Dept. of Statistics Malaysia, Salaries & Wages Survey 2024, via compiled table",u:"https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage"},
+  th:{t:"Bank of Thailand average wage Q4 2024, via compiled table",u:"https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage"},
+  hk:{t:"Hong Kong Census & Statistics Dept. Q2 2025, via compiled table",u:"https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage"},
+  tw:{t:"Taiwan DGBAS average earnings Nov 2025, via compiled table",u:"https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage"},
+  fed:{t:"Federal Reserve G.5A annual exchange rates 2025",u:"https://www.federalreserve.gov/Releases/g5a/current/"},
+  psa:{t:"PHP/USD implied by PSA 2024 average",u:"https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage"}
+};
+const CATS=[...new Set(ROLES.map(r=>r.c))].filter(c=>c!=="All jobs");
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S={role:null,level:0,country:"PH",place:"avg",yrs:3,sched:"ft5",hpw:40,dpw:5,cur:"auto",cat:null};
+const R={interests:[],edu:3,years:2,field:"",prefs:["pay","demand","abroad"],country:"PH"};
+const FLOWS={home:["home-0"],salary:["s-1","s-2","s-3","s-4","s-5","s-6"],reco:["r-1","r-2","r-3","r-4","r-5"]};
+const FLOWNAMES={salary:["Job","Level","Country","Experience","Schedule","Result"],reco:["Interests","Education","Experience","Priorities","Top 5"]};
+let mode="home", idx=0, maxIdx={salary:0,reco:0};
+
+/* ---------- model ---------- */
+function gHigh(x){ if(x>=0.9)return 0.25; if(x>=0.5){const t=(Math.log(x)-Math.log(0.5))/(Math.log(0.9)-Math.log(0.5));return 0.35-0.10*t;} return Math.min(2.0,0.35+0.671*(Math.log(0.5)-Math.log(x))); }
+function gLow(x){ return x>=0.5?1:Math.max(0.2,1-0.346*(Math.log(0.5)-Math.log(x))); }
+function expMult(p,y){ const q=PROFILES[p].q; if(y>=20)return q[4]; for(let i=0;i<4;i++) if(y<=YRS[i+1]){const t=(y-YRS[i])/(YRS[i+1]-YRS[i]);return q[i]+(q[i+1]-q[i])*t;} }
+function locMult(x,loc){ const lo=x<0.5; return loc==="major"?(lo?1.30:1.10):loc==="small"?(lo?0.80:0.88):1; }
+function baseLocal(role,c){ if(c.i==="US") return {v:role.m,r:role.m/US_AVG_BLS,x:1,g:1};
+  const r=role.m/US_AVG_BLS, x=c.awu/US_AW_OECD, g=r>=1?gHigh(x):gLow(x); return {v:c.aw*Math.pow(r,g),r,x,g}; }
+function levelMult(role,lvl){ const i0=role.l, d=i0>=2?1:1/Math.max(1,role.m/US_AVG_BLS); if(lvl<=i0)return 1; return Math.pow(LEVELS[lvl].base/LEVELS[i0].base,d); }
+function estimate(o){
+  const role=ROLES[o.role], c=C.find(x=>x.i===o.country);
+  const b=baseLocal(role,c), em=expMult(role.p,o.yrs), lm=locMult(b.x,o.place), km=levelMult(role,o.level);
+  const sched=SCHEDS.find(s=>s.id===o.sched), pt=sched.pt?o.hpw/40:1, band=c.i==="US"?0.10:(b.x>=0.5?0.20:0.30);
+  return {...b,role,c,em,lm,km,pt,band,annual:b.v*em*lm*km*pt};
+}
+function toCur(v,from,to){ return from===to?v:v/FX[from].r*FX[to].r; }
+function fmt(v,cur,dec){ const big=FX[cur].r>=100, d=dec&&!big?2:0;
+  try{return new Intl.NumberFormat(undefined,{style:"currency",currency:cur,minimumFractionDigits:d,maximumFractionDigits:d}).format(v);}catch(e){return cur+" "+v.toFixed(d);} }
+function eduReq(r){
+  const t=r.t, base=r.v||r.t;
+  const rules=[
+   [5,/Physician|Surgeon|Dentist|Orthodontist|Prosthodontist|Oral &|Pharmacist|Veterinarian|Optometrist|Podiatrist|Chiropractor|^Lawyer|Judge|Psychiatrist|Cardiologist|Dermatologist|Radiologist$|Anesthesiologist|Neurologist|Pediatrician|Pathologist|Obstetrician|Ophthalmologist|Clinical \/ Counseling|Audiologist|^Physical Therapist$|University Professor|College Instructor|Physicist|Astronomer|Biochemist|Medical Scientist|Research Scientist/],
+   [4,/Nurse Practitioner|Nurse Anesthetist|Nurse Midwife|^Midwife|Physician Assistant|^Occupational Therapist|Speech-Language|Genetic Counselor|Economist|Epidemiologist|Statistician|Mathematician|Political Scientist|Sociologist|Historian|Urban|Librarian|Archivist|Curator|Marriage|School \/ Career|School Psychologist|Healthcare Social|Instructional|Orthotist|Anthropologist|Mental Health \/ Substance/],
+   [2,/Assistant$|Physical Therapist Assistant|Occupational Therapy Assistant|Respiratory|Radiation Therapist|Radiologic|Cardiovascular|MRI|Nuclear Medicine|Sonographer|Dental Hygienist|Veterinary Technician|Paralegal|Drafter|Draftsman|Engineering Technician|Network Support|NOC|Technical Support Engineer|Air Traffic|Funeral Director|Surveyor|Medical Dosimetrist|Biological Technician|Chemical Technician|Forensic|Environmental Science Technician|Nuclear Technician/],
+   [1,/Preschool|Daycare Teacher|Massage|Surgical Technologist|EMT|Paramedic|Licensed Practical|Nursing Assistant|Medical Assistant|Dental Assistant|Phlebotomist|Medical Records|Medical Coder|Transcriptionist|Hairstylist|Barber|Manicurist|Skincare|Makeup|Heavy Truck|Bus Driver|Aircraft Mechanic|Avionics|Auto Mechanic|Diesel|HVAC|Aircon|Electrician$|Plumber|Firefighter|IT Support|Help Desk|Desktop Support|Technical Support Representative|Bookkeeping|Accounts Payable|Pharmacy Technician|Optician|Psychiatric Technician|Ophthalmic|Hearing Aid|Wind Turbine|Solar|Lineworker|Telecom|Welder|CNC|Machinist|Court Reporter/],
+   [0,/Customer Service|Call Center|Chat Support|Email Support|Cashier|Retail|Sales Rep|Sales Representative|Account (Manager|Executive)|Business Development Rep|Inside Sales|Insurance Sales|Real Estate|Telemarketer|Appointment|Administrative Assistant|Executive Assistant|Executive Virtual|Receptionist|Data Entry|Data Encoder|Clerk|Teller|Collector|Collections|Police|Security|Correctional|Driver|Rider|Laborer|Cook|Chef|Waiter|Bartender|Barista|Janitor|Housekeep|Maid|Caregiver|Home Health|Childcare|Tutor|Teaching Assistant|Fitness|Carpenter|Painter|Mason|Roofer|Helper|Installer|Operator|Assembler|Assembly|Packer|Stocker|Forklift|Seafarer|Farmworker|Team Leader|Supervisor|Foreman|Flight Attendant|Model|Promoter|Vendor/]
+  ];
+  for(const [lv,re] of rules) if(re.test(t)||re.test(base)) return lv;
+  return {"Healthcare Support":1,"Protective Service":0,"Food & Hospitality":0,"Cleaning & Grounds":0,"Personal Care & Service":0,"Sales":0,"Office, Admin & Customer Support":0,"Farming & Forestry":0,"Construction & Trades":0,"Installation, Maintenance & Repair":1,"Production & Manufacturing":0,"Transportation & Logistics":0,"All jobs":0}[r.c] ?? 3;
+}
+function growthOf(r){ const k=GROWTH[r.t]??GROWTH[r.v]; return k!=null?{g:k,src:"occ"}:{g:GROUP_GROWTH[r.c]??3.5,src:"group"}; }
+function wefOf(r){ if(WEF_DOWN.test(r.t)||WEF_DOWN.test(r.v||""))return "down"; if(WEF_UP_TITLES.test(r.t)||WEF_UP.test(r.v||r.t))return "up"; return null; }
+
+/* ---------- navigation ---------- */
+function drawStepper(){
+  const st=$("stepper");
+  if(mode==="home"){ st.style.visibility="hidden"; st.innerHTML=""; return; }
+  st.style.visibility="visible";
+  const names=FLOWNAMES[mode];
+  st.innerHTML=names.map((n,i)=>{ const cls=i===idx?"on":(i<=maxIdx[mode]&&i!==idx?"done":"");
+    return '<button data-i="'+i+'" class="'+cls+'" '+(i>maxIdx[mode]?"disabled":"")+'><span class="n">'+(cls==="done"?"✓":i+1)+'</span><span class="l">'+n+'</span></button>'; }).join("");
+  st.querySelectorAll("button").forEach(b=>b.onclick=()=>go(mode,+b.dataset.i));
+}
+function valid(){ if(mode==="salary"&&idx===0) return S.role!==null; if(mode==="reco"&&idx===3) return R.prefs.length>0; return true; }
+function go(m,i){
+  const backwards = m===mode && i<idx;
+  mode=m; idx=i; if(m!=="home") maxIdx[m]=Math.max(maxIdx[m],i);
+  const id=FLOWS[m][i];
+  document.querySelectorAll(".step").forEach(s=>{ const on=s.id===id; s.classList.toggle("on",on); s.classList.toggle("back",on&&backwards); });
+  const last=i===FLOWS[m].length-1;
+  $("nav").style.display=(m==="home"||last)?"none":"flex";
+  $("back").style.visibility=i===0?"hidden":"visible";
+  $("next").textContent = (m==="salary"&&i===4)?"Show my salary →":(m==="reco"&&i===3)?"Show my top 5 →":"Next →";
+  $("next").disabled=!valid();
+  $("navhint").textContent = (m==="salary"&&i===0&&S.role===null)?"Pick a job to continue":(m==="reco"&&i===3&&!R.prefs.length)?"Pick at least one":"Press Enter to continue";
+  $("tabSalary").setAttribute("aria-selected",m==="salary"); $("tabReco").setAttribute("aria-selected",m==="reco");
+  $("formTitle").innerHTML='<b>Kitamo</b> · '+(m==="reco"?"Career match":"Salary assessment");
+  if(m==="salary"&&i===0) setTimeout(()=>$("q").focus({preventScroll:true}),60);
+  if(m==="salary"&&i===1) drawLevels();
+  if(m==="salary"&&i===5) showResult();
+  if(m==="reco"&&i===4) showRecs();
+  drawStepper();
+  window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+}
+$("home").onclick=()=>go("home",0);
+$("goSalary").onclick=()=>go("salary",0);
+$("goReco").onclick=()=>go("reco",0);
+$("tabSalary").onclick=()=>go("salary",Math.min(maxIdx.salary,S.role===null?0:maxIdx.salary));
+$("tabReco").onclick=()=>go("reco",maxIdx.reco);
+$("next").onclick=()=>{ if(valid()) go(mode,idx+1); };
+$("back").onclick=()=>go(mode,Math.max(0,idx-1));
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||["BUTTON","SELECT","A"].includes(e.target.tagName)) return;
+  if(mode!=="home"&&idx<FLOWS[mode].length-1&&valid()){ e.preventDefault(); go(mode,idx+1); }
+});
+
+/* ---------- salary step 1: job ---------- */
+function score(r,q){ const t=r.t.toLowerCase(); if(t===q)return 100; if(t.startsWith(q))return 80;
+  if(t.split(/[^a-z0-9]+/).some(w=>w&&w.startsWith(q)))return 60; if(t.includes(q))return 40; if(r.v&&r.v.toLowerCase().includes(q))return 20; return 0; }
+function search(){
+  const q=$("q").value.toLowerCase().trim(); let list=[];
+  if(q){
+    const al=new Set(); Object.entries(ALIASES).forEach(([k,v])=>{ if(k===q||(q.length>=3&&k.startsWith(q))) al.add(v); });
+    ROLES.forEach((r,i)=>{ let s=score(r,q); if(al.has(r.t))s=Math.max(s,90); if(s&&(!S.cat||r.c===S.cat)) list.push([s,i]); });
+    list.sort((a,b)=>b[0]-a[0]||ROLES[a[1]].t.length-ROLES[b[1]].t.length); list=list.map(x=>x[1]);
+  } else if(S.cat){ list=ROLES.map((r,i)=>i).filter(i=>ROLES[i].c===S.cat); }
+  else { list=["Data Engineer","Software Developer / Engineer","Call Center Agent","Registered Nurse","Administrative Assistant / Virtual Assistant","Team Leader (Call Center / BPO)","Accountant / Auditor","Digital Marketing Specialist","Graphic Designer","Elementary School Teacher","Electrician","Operations Manager (BPO)"].map(t=>ROLES.findIndex(r=>r.t===t)); }
+  if(S.cat){ const ca=ROLES.findIndex(r=>r.c===S.cat&&r.s===null); if(ca>=0&&!list.includes(ca)) list.push(ca); }
+  const any=ROLES.length-1; if(q&&!list.includes(any)) list.push(any);
+  const box=$("results");
+  box.innerHTML=list.slice(0,60).map(i=>{ const r=ROLES[i];
+    return '<button class="opt'+(S.role===i?" sel":"")+'" role="option" aria-selected="'+(S.role===i)+'" data-i="'+i+'">'+r.t+'<small>'+r.c+(r.v?' · counted as '+r.v:'')+'</small></button>'; }).join("")
+    +(list.length>60?'<div class="empty">'+(list.length-60)+' more. Keep typing to narrow it down.</div>':'');
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pickRole(+b.dataset.i));
+}
+function pickRole(i){ S.role=i; const r=ROLES[i]; if(S.level<r.l)S.level=r.l; if(S.level>r.l&&r.l>0&&S.level<r.l)S.level=r.l;
+  $("picked").innerHTML='Selected: <span class="tagp">'+r.t+'</span>'+(r.v?'<small>BLS counts this as '+r.v+'</small>':'');
+  search(); $("next").disabled=false; $("navhint").textContent="Press Enter to continue"; }
+$("q").placeholder="Search "+(ROLES.length)+" jobs…";
+$("q").addEventListener("input",search);
+$("cats").innerHTML='<button class="chip" aria-pressed="true" data-c="">All</button>'+CATS.map(c=>'<button class="chip" aria-pressed="false" data-c="'+c+'">'+c+'</button>').join("");
+$("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ S.cat=b.dataset.c||null; $("cats").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b)); search(); });
+
+/* ---------- salary step 2: level ---------- */
+const LV_ICONS=[
+ '<svg class="ico" viewBox="0 0 40 40"><circle cx="20" cy="13" r="6" fill="#1f4fd6"/><path d="M8 36c1.5-9 7-12 12-12s10.5 3 12 12z" fill="#9db4f5"/></svg>',
+ '<svg class="ico" viewBox="0 0 40 40"><circle cx="20" cy="10" r="5" fill="#1f4fd6"/><path d="M11 27c1.5-7 5.5-10 9-10s7.5 3 9 10z" fill="#1f4fd6"/><circle cx="8" cy="24" r="3.5" fill="#9db4f5"/><circle cx="32" cy="24" r="3.5" fill="#9db4f5"/><path d="M2 37c1-5 3.5-7 6-7s5 2 6 7zM26 37c1-5 3.5-7 6-7s5 2 6 7z" fill="#9db4f5"/></svg>',
+ '<svg class="ico" viewBox="0 0 40 40"><rect x="5" y="14" width="30" height="20" rx="4" fill="#1f4fd6"/><rect x="14" y="8" width="12" height="8" rx="2" fill="none" stroke="#1f4fd6" stroke-width="3"/><rect x="5" y="21" width="30" height="3" fill="#9db4f5"/></svg>',
+ '<svg class="ico" viewBox="0 0 40 40"><rect x="6" y="22" width="7" height="13" rx="1.5" fill="#9db4f5"/><rect x="16.5" y="14" width="7" height="21" rx="1.5" fill="#6f8fe8"/><rect x="27" y="6" width="7" height="29" rx="1.5" fill="#1f4fd6"/></svg>',
+ '<svg class="ico" viewBox="0 0 40 40"><path d="M6 30l4-16 6 7 4-12 4 12 6-7 4 16z" fill="#1f4fd6"/><rect x="6" y="31" width="28" height="4" rx="1.5" fill="#9db4f5"/></svg>'
+];
+function drawLevels(){
+  const r=ROLES[S.role];
+  $("levelLead").textContent = r.l>0 ? "Your job title is already a "+LEVELS[r.l].name.toLowerCase()+" role. You can still pick a higher level." : "Pick the role you actually hold. Leading people changes pay a lot.";
+  $("levels").innerHTML=LEVELS.map(L=>{ const m=levelMult(r,L.id), dis=L.id<r.l;
+    return '<button class="tile" data-l="'+L.id+'" aria-pressed="'+(S.level===L.id)+'" '+(dis?"disabled":"")+'>'+LV_ICONS[L.id]+'<b>'+L.name+'</b><small>'+L.desc+'</small><span class="mult">'+(dis?"below your title":(m===1?"baseline pay":"about ×"+m.toFixed(2)+" pay"))+'</span></button>'; }).join("");
+  $("levels").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{ S.level=+b.dataset.l; drawLevels(); setTimeout(()=>go("salary",2),reduce?0:280); });
+}
+
+/* ---------- salary step 3: country ---------- */
+function fillCountry(sel,val){ [...C].sort((a,b)=>a.n.localeCompare(b.n)).forEach(c=>{ const o=document.createElement("option"); o.value=c.i; o.textContent=c.n+" ("+c.cur+")"; if(c.i===val)o.selected=true; sel.appendChild(o); }); }
+fillCountry($("country"),S.country); $("country").onchange=e=>{S.country=e.target.value;};
+function drawPlaces(){ $("places").innerHTML=PLACES.map(p=>'<button class="tile" data-p="'+p.id+'" aria-pressed="'+(S.place===p.id)+'"><b>'+p.name+'</b><small>'+p.desc+'</small></button>').join("");
+  $("places").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{S.place=b.dataset.p;drawPlaces();}); }
+drawPlaces();
+
+/* ---------- salary step 4: experience ---------- */
+function expLabel(y){ let n=EXPNAMES[0]; EXPNAMES.forEach(e=>{if(y>=e[0])n=e;}); return n; }
+function drawExp(){ const y=S.yrs; $("yrs").value=y; $("yrsBig").textContent=y>=25?"25+":y; $("yrsWord").textContent=y===1?"year":"years";
+  const n=expLabel(y); $("expName").textContent=n[1]; $("expHint").textContent=n[2]; $("dial").style.setProperty("--p",(Math.min(y,25)/25*100)+"%");
+  $("expChips").querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.y===y)); }
+$("expChips").innerHTML=[[0,"New"],[2,"1–2 yrs"],[4,"3–5 yrs"],[7,"6–9 yrs"],[12,"10–14 yrs"],[20,"15+ yrs"]].map(([y,t])=>'<button class="chip" data-y="'+y+'">'+t+'</button>').join("");
+$("expChips").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.yrs=+c.dataset.y;drawExp();});
+$("yrs").oninput=e=>{S.yrs=+e.target.value;drawExp();}; drawExp();
+
+/* ---------- salary step 5: schedule ---------- */
+function drawScheds(){ $("scheds").innerHTML=SCHEDS.map(s=>'<button class="tile" data-s="'+s.id+'" aria-pressed="'+(S.sched===s.id)+'"><b>'+s.name+'</b><small>'+s.desc+'</small></button>').join("");
+  $("scheds").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{ S.sched=b.dataset.s; const s=SCHEDS.find(x=>x.id===S.sched);
+    if(s.id!=="custom"){S.hpw=s.h;S.dpw=s.d;$("hpw").value=s.h;$("dpw").value=s.d;} $("custom").hidden=s.id!=="custom"; drawScheds(); }); }
+drawScheds();
+$("hpw").oninput=e=>{const v=+e.target.value; if(v>0)S.hpw=v;}; $("dpw").oninput=e=>{const v=+e.target.value; if(v>0&&v<=7)S.dpw=v;};
+$("cur").innerHTML='<option value="auto">My country’s currency</option>'+Object.keys(FX).sort().map(k=>'<option value="'+k+'">'+k+'</option>').join(""); $("cur").onchange=e=>S.cur=e.target.value;
+
+/* ---------- salary result ---------- */
+function countUp(el,to,cur,dec,dur){ if(reduce){el.textContent=fmt(to,cur,dec);return;} const t0=performance.now(); dur=dur||1200;
+  (function f(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=fmt(to*e,cur,dec); if(k<1)requestAnimationFrame(f); })(t0); }
+function a(u,t){return '<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>';}
+function roleLink(r){ if(!r.s) return SRC.bls.u; return r.k==="a"?"https://www.onetonline.org/link/localwages/"+r.s+".00":"https://www.bls.gov/oes/current/oes"+r.s.replace("-","")+".htm"; }
+const pencil='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1l3 3-7 7H1V8z" fill="currentColor"/></svg>';
+function showResult(){
+  const e=estimate(S), c=e.c, role=e.role, cur=S.cur==="auto"?c.cur:S.cur;
+  const A=toCur(e.annual,c.cur,cur), M=A/12, W=A/52, D=W/S.dpw, H=W/S.hpw, lo=1-e.band, hi=1+e.band;
+  const place=PLACES.find(p=>p.id===S.place).name, sched=SCHEDS.find(s=>s.id===S.sched), direct=c.i==="US"&&role.k!=="c";
+  let h='<div class="res-top"><div><p class="eyebrow">Your fair salary estimate</p><h2>'+role.t+(S.level>role.l?' · '+LEVELS[S.level].name:'')+'</h2>'
+    +(role.v?'<p class="counted">Government statistics count this job as <b>'+role.v+'</b> (SOC '+role.s+').</p>':'')+'</div>'
+    +'<span class="badge '+(direct?"direct":"model")+'">'+(direct?"Official US data · ±10%":"Estimated · ±"+Math.round(e.band*100)+"%")+'</span></div>';
+  h+='<div class="hero-num"><span class="v" id="heroV">'+fmt(0,cur)+'</span><span class="per">per month</span></div>';
+  h+='<div class="summary"><button data-i="0">'+pencil+role.t+'</button><button data-i="1">'+pencil+LEVELS[S.level].name+'</button><button data-i="2">'+pencil+c.n+' · '+place+'</button><button data-i="3">'+pencil+S.yrs+(S.yrs>=25?"+":"")+' yrs · '+expLabel(S.yrs)[1]+'</button><button data-i="4">'+pencil+S.hpw+'h / '+S.dpw+' days'+(sched.pt?' (part-time)':'')+'</button></div>';
+  h+='<div class="range"><div class="bar"><div class="marker" id="marker"></div></div><div class="rlabels"><span>Low <b>'+fmt(M*lo,cur)+'</b></span><span>Fair <b>'+fmt(M,cur)+'</b></span><span>High <b>'+fmt(M*hi,cur)+'</b></span></div></div>';
+  h+='<div class="periods">'+[["Monthly",M,0,1],["Weekly",W,0,0],["Daily",D,1,0],["Hourly",H,1,0]].map(([k,v,d,main])=>'<div class="per-card'+(main?" main":"")+'"><div class="k">'+k+'</div><div class="v" data-v="'+v+'"'+(d?' data-d="1"':'')+'>–</div><div class="r">'+fmt(v*lo,cur,k==="Hourly")+' – '+fmt(v*hi,cur,k==="Hourly")+'</div></div>').join("")+'</div>';
+  h+='<p class="alt">Per year <b>'+fmt(A,cur)+'</b>'+(cur!=="USD"?' · in US dollars <b>'+fmt(toCur(e.annual,c.cur,"USD")/12,"USD")+'</b>/month':'')+(cur!==c.cur?' · in '+c.cur+' <b>'+fmt(e.annual/12,c.cur)+'</b>/month':'')+'. Gross pay before tax; bonuses and 13th-month pay not included.</p>';
+  const lvRows=LEVELS.filter(L=>L.id>=role.l).map(L=>({n:L.name,v:toCur(e.annual/e.km*levelMult(role,L.id),c.cur,cur)/12,you:L.id===S.level}));
+  const exRows=YRS.map((y,i)=>({n:["New","3 years","7 years","12 years","20+ years"][i],s:["10th pct","25th pct","median","75th pct","90th pct"][i],v:toCur(e.annual/e.em*expMult(role.p,y),c.cur,cur)/12}));
+  let near=0; YRS.forEach((y,i)=>{ if(Math.abs(Math.min(S.yrs,20)-y)<Math.abs(Math.min(S.yrs,20)-YRS[near])) near=i; }); exRows[near].you=true;
+  const ladder=rows=>{ const mx=Math.max(...rows.map(r=>r.v)); return '<div class="ladder">'+rows.map(r=>'<div class="lrow'+(r.you?" you":"")+'"><div class="lab">'+r.n+(r.s?'<small>'+r.s+'</small>':'')+(r.you?'<small>you are here</small>':'')+'</div><div class="track"><div class="fill" data-w="'+(r.v/mx*100).toFixed(1)+'"></div></div><div class="amt">'+fmt(r.v,cur)+'</div></div>').join("")+'</div>'; };
+  h+='<div class="section"><h3>If you move up</h3><p class="sub">Monthly pay for the same job and experience at each level.</p>'+ladder(lvRows)+'</div>';
+  h+='<div class="section"><h3>As you gain experience</h3><p class="sub">Monthly pay at your current level, from new hire to veteran.</p>'+ladder(exRows)+'</div>';
+  const gr=growthOf(role), wef=wefOf(role), ab=Object.values(ABROAD).map(p=>[p,p.match(role)]).filter(x=>x[1]);
+  h+='<div class="section"><h3>Outlook for this job</h3><div class="tags">'
+    +'<span class="tag '+(gr.g>=5?"up":gr.g<0?"down":"")+'">'+(gr.g>0?"+":"")+gr.g+'% jobs by 2035 (BLS'+(gr.src==="group"?", job family":"")+')</span>'
+    +(wef==="up"?'<span class="tag up">WEF 2025: among fastest-growing</span>':wef==="down"?'<span class="tag down">WEF 2025: among fastest-declining</span>':'')
+    +ab.map(([p,f])=>'<span class="tag abroad">'+p.name+' · '+p.prog+': '+f+'</span>').join("")+'</div></div>';
+  const s=[];
+  const basisTxt={h:"median",a:"median",m:"average (no median published)",g:"median for the whole job family",c:"median weekly pay × 52 for the job family (BLS 2025)"}[role.k];
+  s.push('<b>US '+basisTxt+': '+fmt(role.m,"USD")+' a year.</b><div class="calc">'+(role.s?'SOC '+role.s+(role.v?' ('+role.v+')':'')+' · ':'')+a(role.k==="c"?"https://www.bls.gov/news.release/wkyeng.t08.htm":roleLink(role),role.k==="a"?"O*NET / BLS 2025 wage table":role.k==="c"?"BLS weekly earnings, Table 8":"BLS OEWS May 2025")+'</div>');
+  if(c.i!=="US"){
+    s.push('<b>This job pays '+e.r.toFixed(2)+'× the average US wage.</b><div class="calc">'+fmt(role.m,"USD")+' ÷ '+fmt(US_AVG_BLS,"USD")+' (all-jobs average, BLS May 2025)</div>');
+    s.push('<b>'+c.n+' average full-time wage: '+fmt(c.aw,c.cur)+' a year</b><div class="calc">'+fmt(c.awu,"USD")+', '+(e.x*100).toFixed(1)+'% of the US level · '+a(SRC[c.src].u,SRC[c.src].t)+'</div>');
+    s.push('<b>Adjusted for '+c.n+': '+fmt(e.v,c.cur)+' a year.</b><div class="calc">'+fmt(c.aw,c.cur)+' × '+e.r.toFixed(3)+'^'+e.g.toFixed(2)+' = × '+Math.pow(e.r,e.g).toFixed(3)+'. γ='+e.g.toFixed(2)+' reflects how '+(e.r>=1?'skilled jobs earn a bigger multiple of the average in lower-wage countries':'lower-paid jobs sit close to the formal-sector average')+' (calibrated on ONS UK, PSA Philippines and India data).</div>');
+  }
+  if(e.km!==1) s.push('<b>Level: '+LEVELS[S.level].name+' × '+e.km.toFixed(2)+'.</b><div class="calc">From BLS pay gaps between supervisors, managers, executives and the staff they lead; smaller for jobs that already pay well.</div>');
+  s.push('<b>Experience: × '+e.em.toFixed(3)+' for '+S.yrs+' years.</b><div class="calc">Pay spread inside one job from BLS percentiles for '+a(PROFILES[role.p].url,PROFILES[role.p].ref)+'. New ≈ 10th percentile, 7 years ≈ median, 20+ ≈ 90th (our mapping).</div>');
+  if(e.lm!==1) s.push('<b>Place: × '+e.lm.toFixed(2)+'.</b><div class="calc">'+(e.x<0.5?'PSA 2024: Metro Manila averages PHP 29,310 vs PHP 21,544 nationally (1.36×) · '+a("https://philstarlife.com/self/479996-top-paying-jobs-average-monthly-wages-psa","PSA via Philstar"):'Smaller, conservative regional gap assumed for high-wage countries.')+'</div>');
+  if(sched.pt) s.push('<b>Part-time × '+e.pt.toFixed(2)+'</b><div class="calc">'+S.hpw+' of 40 full-time hours.</div>');
+  s.push('<b>Split into periods.</b><div class="calc">Month = year ÷ 12 · week = year ÷ 52 · day = week ÷ '+S.dpw+' · hour = week ÷ '+S.hpw+'.'+(cur!==c.cur?' Converted at annual average rates ('+a(SRC.fed.u,"Fed G.5A 2025")+' or OECD 2024); today’s rate may differ.':'')+'</div>');
+  h+='<details open><summary>How we calculated this</summary><div class="dbody"><ol class="steps">'+s.map(x=>'<li><div>'+x+'</div></li>').join("")+'</ol></div></details>';
+  h+='<details><summary>Where the level multipliers come from</summary><div class="dbody"><div class="scrollx"><table><thead><tr><th>Leader (BLS median/hr)</th><th>Team</th><th style="text-align:right">Ratio</th></tr></thead><tbody>'
+   +[["Office & admin supervisors $33.41","General office clerks $21.64","1.54"],["Retail supervisors $23.33","Retail salespersons $17.03","1.37"],["Food service supervisors $21.19","Fast food & counter $15.00","1.41"],["Police supervisors $50.98","Police officers $36.64","1.39"],["Housekeeping supervisors $23.61","Maids & housekeepers $17.07","1.38"],["Construction supervisors $38.42","Carpenters $29.12","1.32"],["HR managers $71.77","HR specialists $36.51","1.97"],["Financial managers $80.08","Accountants $40.23","1.99"],["Marketing managers $80.19","Marketing specialists $37.87","2.12"],["Engineering managers $82.34","All engineers $52.22","1.58"],["IT managers $84.20","Software developers $65.38","1.29"],["Chief executives $102.88","General & operations managers $50.85","2.02"]]
+     .map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="n">'+r[2]+'×</td></tr>').join("")
+   +'</tbody></table></div><p class="calc">Supervisor 1.38× (median of supervisor pairs), manager 2.0×, head/director 2.84× (2.0 × 1.42, our midpoint), executive 4.04× (2.0 × 2.02). For above-average jobs the step-up is raised to 1 ÷ the job’s premium, matching the smaller IT and engineering gaps.</p></div></details>';
+  h+='<details><summary>Is this accurate? Model vs real local data</summary><div class="dbody" id="checks"></div></details>';
+  h+='<details><summary>All sources</summary><div class="dbody">'+sourcesHTML()+'</div></details>';
+  h+='<div class="actions"><button class="btn primary" id="again">Check another job</button><button class="btn ghost" id="copy">Copy my result</button><button class="btn ghost" id="toReco">Find better-paying roles →</button></div>';
+  $("s-6").innerHTML=h;
+  $("s-6").querySelectorAll(".summary button").forEach(b=>b.onclick=()=>go("salary",+b.dataset.i));
+  $("again").onclick=()=>{ S.role=null; $("q").value=""; $("picked").innerHTML=""; search(); go("salary",0); };
+  $("toReco").onclick=()=>{ R.country=S.country; $("rCountry").value=S.country; go("reco",0); };
+  $("copy").onclick=()=>{ const txt=role.t+' ('+LEVELS[S.level].name+'), '+c.n+', '+S.yrs+' yrs: '+fmt(M,cur)+'/month (range '+fmt(M*lo,cur)+'–'+fmt(M*hi,cur)+'), '+fmt(H,cur,1)+'/hour. Kitamo (kitamo salary check), data updated '+SITE.updated+'.';
+    navigator.clipboard.writeText(txt).then(()=>toast("Copied to clipboard")).catch(()=>toast("Copy was blocked by the browser")); };
+  renderChecks();
+  countUp($("heroV"),M,cur,false,1400);
+  $("s-6").querySelectorAll(".per-card .v").forEach(el=>countUp(el,+el.dataset.v,cur,!!el.dataset.d,1100));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ $("marker").style.left="50%"; $("s-6").querySelectorAll(".fill").forEach((f,i)=>setTimeout(()=>f.style.width=f.dataset.w+"%",reduce?0:100+i*60)); }));
+  burst();
+}
+function sourcesHTML(){
+  return '<ul class="src">'+[[SRC.bls.u,SRC.bls.t],["https://www.onetonline.org/link/localwages/15-1252.00","O*NET OnLine / BLS 2025 percentile wages"],[SRC.oecd.u,SRC.oecd.t],[SRC.ph.u,SRC.ph.t],
+    ["https://psa.gov.ph/statistics/occupational-wages-survey","PSA Occupational Wages Survey (method, 2022 results)"],["https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours/bulletins/annualsurveyofhoursandearnings/2025","ONS Employee earnings in the UK (ASHE)"],
+    ["https://www.bls.gov/opub/ted/2026/total-employment-projected-to-grow-3-5-percent-between-2025-and-2035.htm","BLS Employment Projections 2025–35, growth by job family"],["https://www.bls.gov/OOH/FASTEST-GROWING.HTM","BLS 20 fastest-growing occupations 2025–35"],
+    ["https://www.weforum.org/publications/the-future-of-jobs-report-2025/","World Economic Forum, Future of Jobs Report 2025"],[ABROAD.CA.u,"Government of Canada: Express Entry categories for 2026"],[ABROAD.JP.u,"Ministry of Foreign Affairs of Japan: Specified Skilled Worker, 16 fields"],
+    ["https://www.bls.gov/news.release/wkyeng.t08.htm","BLS median weekly earnings by occupation 2025"],["https://en.wikipedia.org/wiki/List_of_Asian_countries_by_average_wage","Average wages for SG, MY, TH, HK, TW (national statistics offices, compiled)"],[SRC.fed.u,SRC.fed.t]
+  ].map(([u,t])=>'<li>'+a(u,t)+'</li>').join("")+'</ul><div class="note"><b>Limits.</b> Outside the US these are model estimates. Export-oriented employers (BPO, offshore IT, multinationals) often pay above the local norm, and the model can underestimate them. Job titles such as Data Engineer are matched to the closest occupation that government surveys track.</div>';
+}
+function renderChecks(){
+  const Rr=t=>ROLES.find(r=>r.t===t), K=i=>C.find(c=>c.i===i), ONS="https://payprecision.co.uk/salaries/by-occupation/";
+  const checks=[["Software Developer / Engineer","GB","yr",59863,"ONS ASHE 2026 provisional",ONS],["Lawyer","GB","yr",57198,"ONS ASHE 2026",ONS],["Accountant / Auditor","GB","yr",50745,"ONS ASHE 2026",ONS],
+    ["Registered Nurse","GB","yr",46580,"ONS ASHE 2026 (specialist nurses)",ONS],["Elementary School Teacher","GB","yr",47207,"ONS ASHE 2026",ONS],["Electrician","GB","yr",40717,"ONS ASHE 2026",ONS],
+    ["Heavy Truck Driver","GB","yr",41735,"ONS ASHE 2026",ONS],["Customer Service Representative","GB","yr",28761,"ONS ASHE 2026",ONS],["Home Health / Personal Care Aide / Caregiver","GB","yr",28738,"ONS ASHE 2026",ONS],
+    ["Cashier","GB","yr",25013,"ONS ASHE 2026",ONS],["Software Developer / Engineer","PH","mo",70595,"PSA OWS 2022","https://psa.gov.ph/statistics/occupational-wages-survey"],
+    ["Customer Service Representative","PH","mo",23500,"HiveDesk 2026 BPO guide (not official)","https://www.hivedesk.com/salary-guides/philippines"],
+    ["Software Developer / Engineer","IN","yr",809600,"Payscale India 2026","https://www.payscale.com/research/IN/Job=Software_Engineer/Salary"],["Software Developer / Engineer","IN","yr",1040000,"Flexiple, 64,892 records","https://flexiple.com/salary/software-engineer"]];
+  const gaps=[]; let t='<table><thead><tr><th>Job · country</th><th style="text-align:right">Model</th><th style="text-align:right">Real</th><th style="text-align:right">Gap</th><th>Source</th></tr></thead><tbody>';
+  checks.forEach(([rt,ci,per,act,lab,u])=>{ const r=Rr(rt),c=K(ci),v=baseLocal(r,c).v/(per==="mo"?12:1),d=(v/act-1)*100; gaps.push(Math.abs(d)); const cls=Math.abs(d)<=15?"ok":Math.abs(d)<=30?"off":"bad";
+    t+='<tr><td>'+r.t+' · '+c.n+' <span class="calc">/'+per+'</span></td><td class="n">'+fmt(v,c.cur)+'</td><td class="n">'+fmt(act,c.cur)+'</td><td class="n"><span class="gap '+cls+'">'+(Math.round(d)>0?"+":"")+(Math.round(d)||0)+'%</span></td><td>'+a(u,lab)+'</td></tr>'; });
+  gaps.sort((x,y)=>x-y); const med=(gaps[6]+gaps[7])/2;
+  $("checks").innerHTML='<p style="margin-top:0"><b>Typical gap: '+med.toFixed(0)+'%. '+gaps.filter(g=>g<=15).length+' of '+gaps.length+' checks within ±15%.</b> <span class="calc">Model at national average, median experience.</span></p><div class="scrollx">'+t+'</tbody></table></div>';
+}
+
+/* ---------- recommender ---------- */
+function drawInterests(){ $("interests").innerHTML=INTERESTS.map(i=>'<button class="tile" data-id="'+i.id+'" aria-pressed="'+R.interests.includes(i.id)+'"><b>'+i.name+'</b><small>'+i.cats.join(", ")+'</small></button>').join("");
+  $("interests").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{ const id=b.dataset.id; R.interests=R.interests.includes(id)?R.interests.filter(x=>x!==id):[...R.interests,id]; drawInterests(); }); }
+function drawEdus(){ $("edus").innerHTML=EDU.map((e,i)=>'<button class="tile" data-e="'+i+'" aria-pressed="'+(R.edu===i)+'"><b>'+e+'</b></button>').join("");
+  $("edus").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{ R.edu=+b.dataset.e; drawEdus(); setTimeout(()=>go("reco",2),reduce?0:260); }); }
+function drawPrefs(){ $("prefs").innerHTML=PREFS.map(p=>'<button class="tile" data-p="'+p.id+'" aria-pressed="'+R.prefs.includes(p.id)+'"><b>'+p.name+'</b><small>'+p.desc+'</small></button>').join("");
+  $("prefs").querySelectorAll(".tile").forEach(b=>b.onclick=()=>{ const id=b.dataset.p; R.prefs=R.prefs.includes(id)?R.prefs.filter(x=>x!==id):[...R.prefs,id]; drawPrefs(); $("next").disabled=!valid(); $("navhint").textContent=valid()?"Press Enter to continue":"Pick at least one"; }); }
+drawInterests(); drawEdus(); drawPrefs();
+$("rYears").innerHTML=[[0,"None yet / student"],[1,"Less than 2 years"],[3,"2–4 years"],[6,"5–8 years"],[10,"9–12 years"],[15,"13–19 years"],[20,"20+ years"]].map(([v,t])=>'<option value="'+v+'"'+(v===1?" selected":"")+'>'+t+'</option>').join("");
+R.years=1; $("rYears").onchange=e=>R.years=+e.target.value;
+$("rField").innerHTML='<option value="">Not sure / none</option>'+CATS.map(c=>'<option>'+c+'</option>').join(""); $("rField").onchange=e=>R.field=e.target.value;
+fillCountry($("rCountry"),R.country); $("rCountry").onchange=e=>R.country=e.target.value;
+
+function recommend(){
+  const c=C.find(x=>x.i===R.country);
+  const cats=R.interests.length?new Set(INTERESTS.filter(i=>R.interests.includes(i.id)).flatMap(i=>i.cats)):null;
+  let cand=ROLES.map((r,i)=>({r,i})).filter(({r})=>r.s&&r.c!=="All jobs"&&(!cats||cats.has(r.c)));
+  cand=cand.filter(({r})=>{ const need=eduReq(r); return need<=R.edu+1; });
+  cand=cand.filter(({r})=>!(r.l>=1&&R.years<5));
+  // de-duplicate titles that map to the same occupation: keep the alias only if it matched an interest title search? keep all but limit later
+  const rows=cand.map(({r,i})=>{
+    const same=R.field&&r.c===R.field, yrs=same?R.years:0;
+    const b=baseLocal(r,c), month=b.v*expMult(r.p,yrs)/12, usd=toCur(month,c.cur,"USD");
+    const gr=growthOf(r), wef=wefOf(r), need=eduReq(r);
+    const ab=Object.values(ABROAD).map(p=>[p,p.match(r)]).filter(x=>x[1]);
+    return {r,i,month,usd,yrs,same,gr,wef,need,ab};
+  });
+  if(!rows.length) return {rows:[],c};
+  const lnMin=Math.min(...rows.map(x=>Math.log(x.usd))), lnMax=Math.max(...rows.map(x=>Math.log(x.usd)));
+  const W={pay:R.prefs.includes("pay")?1:0, demand:R.prefs.includes("demand")?1:0, abroad:R.prefs.includes("abroad")?1:0}, Ws=W.pay+W.demand+W.abroad||1;
+  rows.forEach(x=>{
+    x.pPay=(Math.log(x.usd)-lnMin)/((lnMax-lnMin)||1);
+    x.pDem=Math.max(0,Math.min(1,(x.gr.g+5)/45+(x.wef==="up"?0.25:x.wef==="down"?-0.3:0)));
+    x.pAbr=Math.min(1,x.ab.length*0.5);
+    x.score=(W.pay*x.pPay+W.demand*x.pDem+W.abroad*x.pAbr)/Ws - (x.need>R.edu?0.12:0) + (x.same?0.05:0);
+  });
+  rows.sort((a,b)=>b.score-a.score);
+  const out=[], perCat={}, seenBase=new Set();
+  for(const x of rows){ const base=x.r.v||x.r.t; if(seenBase.has(base))continue; if((perCat[x.r.c]||0)>=2)continue; out.push(x); seenBase.add(base); perCat[x.r.c]=(perCat[x.r.c]||0)+1; if(out.length===5)break; }
+  return {rows:out,c};
+}
+function bandOf(c){ return c.i==="US"?0.10:(c.awu/US_AW_OECD>=0.5?0.20:0.30); }
+function showRecs(){
+  const {rows,c}=recommend();
+  let h='<p class="eyebrow">Your top 5 roles</p><h2>Best roles for you in '+c.n+'</h2><p class="lead">Ranked by '+R.prefs.map(p=>PREFS.find(x=>x.id===p).name.toLowerCase()).join(", ")+'. Pay is a starting estimate at staff level'+(R.field?' (using your years where the field matches)':'')+'.</p>';
+  if(!rows.length){ h+='<div class="empty" style="margin-top:18px">No roles match those filters. Try adding more interests or a different education level.</div>'; }
+  h+='<div class="recs">'+rows.map((x,k)=>{
+    const r=x.r, ca=x.ab.find(a=>a[0].cc==="CA");
+    let abroadPay=''; if(ca){ const cc=C.find(z=>z.i==="CA"); const m=baseLocal(r,cc).v*expMult(r.p,x.yrs)/12; abroadPay='<div class="abroadpay">Canada ≈ '+fmt(m,"CAD")+'/mo</div>'; }
+    const why=[]; if(x.pPay>0.7)why.push("pays well for your profile"); if(x.gr.g>=7||x.wef==="up")why.push("growing demand"); if(x.ab.length)why.push("open to foreign workers in "+x.ab.map(a=>a[0].name).join(" and ")); if(x.same)why.push("builds on your experience");
+    return '<article class="rec" style="animation-delay:'+(k*0.09)+'s"><div class="rank">'+(k+1)+'</div><div><h3>'+r.t+'</h3>'
+      +'<div class="why">'+(why.length?why.join(" · ").replace(/^./,m=>m.toUpperCase()):r.c)+(r.v?' · counted as '+r.v:'')+'</div>'
+      +'<div class="tags"><span class="tag '+(x.gr.g>=5?"up":x.gr.g<0?"down":"")+'">'+(x.gr.g>0?"+":"")+x.gr.g+'% jobs by 2035</span>'
+      +(x.wef==="up"?'<span class="tag up">WEF fastest-growing</span>':x.wef==="down"?'<span class="tag down">WEF declining</span>':'')
+      +x.ab.map(([p,f])=>'<span class="tag abroad">'+p.name+': '+f+'</span>').join("")
+      +(x.need>R.edu?'<span class="tag edu">Needs '+EDU[x.need]+'</span>':'<span class="tag">Fits your education</span>')+'</div>'
+      +'<div class="scoreline" title="Pay, demand, abroad"><span><i data-w="'+(x.pPay*100).toFixed(0)+'"></i></span><span><i data-w="'+(x.pDem*100).toFixed(0)+'"></i></span><span><i data-w="'+(x.pAbr*100).toFixed(0)+'"></i></span></div>'
+      +'<button class="more" data-i="'+x.i+'" data-y="'+x.yrs+'">See full salary breakdown →</button></div>'
+      +'<div class="pay"><b>'+fmt(x.month,c.cur)+'</b><small>per month, est.</small><small>'+fmt(x.month*(1-bandOf(c)),c.cur)+' – '+fmt(x.month*(1+bandOf(c)),c.cur)+'</small>'+abroadPay+'</div></article>';
+  }).join("")+'</div>';
+  h+='<div class="legend"><span>Bars under each role: pay · demand · abroad</span></div>';
+  h+='<details><summary>How we picked these</summary><div class="dbody"><ol class="steps">'
+    +'<li><div><b>Filter.</b><div class="calc">Jobs in your chosen interests that need your education level or one step above. Team lead and manager roles need 5+ years of experience.</div></div></li>'
+    +'<li><div><b>Pay.</b><div class="calc">Estimated monthly pay in '+c.n+' at staff level, using the same model as the salary check. Your years count only if the job is in the field you worked in.</div></div></li>'
+    +'<li><div><b>Demand.</b><div class="calc">Projected job growth 2025–35 from '+a("https://www.bls.gov/OOH/FASTEST-GROWING.HTM","BLS")+' (job-level for the 20 fastest-growing jobs, otherwise the job family), plus a boost or penalty from the '+a("https://www.weforum.org/publications/the-future-of-jobs-report-2025/","WEF Future of Jobs Report 2025")+' fastest-growing and fastest-declining lists. US and global data are used as a guide for other countries.</div></div></li>'
+    +'<li><div><b>Abroad.</b><div class="calc">Whether the job family is a priority in '+a(ABROAD.CA.u,"Canada’s Express Entry 2026 categories")+' or one of '+a(ABROAD.JP.u,"Japan’s 16 Specified Skilled Worker fields")+'. Eligibility also depends on language tests, credentials and job offers.</div></div></li>'
+    +'<li><div><b>Rank.</b><div class="calc">Average of the priorities you picked, a small penalty if more schooling is needed, at most 2 roles per job family.</div></div></li></ol></div></details>';
+  h+='<div class="actions"><button class="btn primary" id="recoAgain">Change my answers</button><button class="btn ghost" id="recoSalary">Check my current salary</button></div>';
+  $("r-5").innerHTML=h;
+  $("r-5").querySelectorAll(".more").forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; S.role=i; S.level=ROLES[i].l; S.country=R.country; $("country").value=R.country; S.yrs=+b.dataset.y; drawExp(); pickRole(i); maxIdx.salary=5; go("salary",5); });
+  $("recoAgain").onclick=()=>go("reco",0); $("recoSalary").onclick=()=>go("salary",0);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$("r-5").querySelectorAll(".scoreline i").forEach((f,k)=>setTimeout(()=>f.style.width=f.dataset.w+"%",reduce?0:300+k*40))));
+  if(rows.length) burst();
+}
+
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); setTimeout(()=>t.classList.remove("on"),1800); }
+function burst(){ if(reduce) return; const cv=$("confetti"), x=cv.getContext("2d"); cv.width=innerWidth; cv.height=innerHeight;
+  const cols=["#1f4fd6","#fde68a","#0f766e","#9db4f5","#f4a3a3"];
+  const ps=Array.from({length:90},()=>({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.3,vx:(Math.random()-.5)*13,vy:-Math.random()*11-4,r:Math.random()*3,vr:(Math.random()-.5)*.3,w:7+Math.random()*7,h:5+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now(); (function f(t){ x.clearRect(0,0,cv.width,cv.height); const k=(t-t0)/1000;
+    ps.forEach(p=>{p.vy+=.33;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-k/2.2);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+    if(k<2.2)requestAnimationFrame(f); else x.clearRect(0,0,cv.width,cv.height); })(t0); }
+
+/* ---------- office scene ---------- */
+(function(){
+  const cv=$("scene"), x=cv.getContext("2d"); let W,H,desks=[],walkers=[],clouds=[],skyline=[];
+  const SHIRTS=["#1f4fd6","#0f766e","#e07a5f","#6d5bd0","#2b2d42","#d4a017","#c2410c","#4b5563","#be185d"];
+  const SKIN=["#f1c27d","#c68642","#8d5524","#e0ac69","#ffdbac"];
+  const HAIR=["#2b1d14","#4a3021","#111827","#7c4a1e","#9ca3af"];
+  function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+  function setup(){
+    const d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*d; cv.height=H*d; x.setTransform(d,0,0,d,0,0);
+    clouds=Array.from({length:6},()=>({x:Math.random()*W,y:40+Math.random()*H*.2,s:.6+Math.random()*.8,v:.05+Math.random()*.08}));
+    skyline=[]; let bx=0; while(bx<W){ const bw=30+Math.random()*60; skyline.push({x:bx,w:bw,h:30+Math.random()*H*.16}); bx+=bw+2; }
+    desks=[]; const floorY=H*.66;
+    [[floorY+H*.10,.78],[floorY+H*.27,1.05]].forEach(([y,s],row)=>{ const gap=260*s; for(let px=(row?40:150)*s;px<W+100;px+=gap){
+      desks.push({x:px,y,s,face:Math.random()<.5?1:-1,shirt:rnd(SHIRTS),skin:rnd(SKIN),hair:rnd(HAIR),ph:Math.random()*6,code:Math.random()<.5,mug:Math.random()<.5,empty:Math.random()<.12}); } });
+    walkers=Array.from({length:Math.max(2,Math.round(W/500))},()=>mkWalker());
+  }
+  function mkWalker(){ const dir=Math.random()<.5?1:-1; return {x:dir>0?-60:W+60,dir,y:H*.66+H*.18+Math.random()*H*.05,s:.95,sp:.6+Math.random()*.4,shirt:rnd(SHIRTS),skin:rnd(SKIN),hair:rnd(HAIR),ph:Math.random()*6,carry:Math.random()<.5?"coffee":"folder",wait:Math.random()*400}; }
+  function room(t){
+    const wallH=H*.66;
+    x.fillStyle="#e7ecf2"; x.fillRect(0,0,W,wallH);
+    // windows
+    const winY=H*.07, winH=wallH*.62, n=Math.max(2,Math.round(W/420)), gap=W/n;
+    for(let i=0;i<n;i++){ const wx=i*gap+gap*.12, ww=gap*.76;
+      const g=x.createLinearGradient(0,winY,0,winY+winH); g.addColorStop(0,"#a9d2f5"); g.addColorStop(1,"#e6f3fc"); x.fillStyle=g; x.fillRect(wx,winY,ww,winH);
+      x.save(); x.beginPath(); x.rect(wx,winY,ww,winH); x.clip();
+      clouds.forEach(c=>{ const cx=(c.x+t*c.v*0.06)%(W+200)-100; x.fillStyle="rgba(255,255,255,.9)"; x.beginPath(); x.ellipse(cx,winY+c.y*.5,40*c.s,12*c.s,0,0,6.283); x.ellipse(cx+25*c.s,winY+c.y*.5-8*c.s,26*c.s,14*c.s,0,0,6.283); x.fill(); });
+      skyline.forEach(b=>{ x.fillStyle="#9fb6cc"; x.fillRect(b.x,winY+winH-b.h,b.w,b.h); x.fillStyle="rgba(255,255,255,.35)"; for(let yy=winY+winH-b.h+6;yy<winY+winH-4;yy+=10) for(let xx=b.x+5;xx<b.x+b.w-5;xx+=9) x.fillRect(xx,yy,4,5); });
+      x.restore();
+      x.strokeStyle="#ffffff"; x.lineWidth=8; x.strokeRect(wx,winY,ww,winH); x.lineWidth=4; x.beginPath(); x.moveTo(wx+ww/2,winY); x.lineTo(wx+ww/2,winY+winH); x.moveTo(wx,winY+winH*.5); x.lineTo(wx+ww,winY+winH*.5); x.stroke();
+      x.fillStyle="#d6dde6"; x.fillRect(wx-6,winY+winH+2,ww+12,6);
+    }
+    // ceiling lights
+    for(let i=0;i<n*2;i++){ const lx=(i+.5)*W/(n*2); x.fillStyle="#f8fafc"; x.fillRect(lx-40,0,80,8); x.fillStyle="rgba(255,255,240,.25)"; x.beginPath(); x.moveTo(lx-40,8); x.lineTo(lx+40,8); x.lineTo(lx+90,H*.3); x.lineTo(lx-90,H*.3); x.fill(); }
+    // wall clock
+    const cx=W-70, cy=winY+30; x.fillStyle="#fff"; x.beginPath(); x.arc(cx,cy,26,0,6.283); x.fill(); x.strokeStyle="#16213a"; x.lineWidth=3; x.stroke();
+    const now=new Date(), hh=(now.getHours()%12+now.getMinutes()/60)/12*6.283, mm=(now.getMinutes()+now.getSeconds()/60)/60*6.283, ss=now.getSeconds()/60*6.283;
+    [[hh,12,3.5,"#16213a"],[mm,18,2.5,"#16213a"],[ss,20,1.2,"#dc2626"]].forEach(([ang,len,w,col])=>{ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+Math.sin(ang)*len,cy-Math.cos(ang)*len); x.stroke(); });
+    // whiteboard with notes
+    const bx=24, by=winY+winH*.08, bw=Math.min(170,W*.14), bh=110;
+    if(W>700){ x.fillStyle="#fff"; x.fillRect(bx,by,bw,bh); x.strokeStyle="#94a3b8"; x.lineWidth=3; x.strokeRect(bx,by,bw,bh);
+      const bars=[.4,.55,.5,.7,.85]; bars.forEach((v,i)=>{ const hgt=(v+.05*Math.sin(t*.001+i))*60; x.fillStyle=i===4?"#1f4fd6":"#9db4f5"; x.fillRect(bx+14+i*18,by+bh-14-hgt,12,hgt); });
+      [["#fde68a",bw-50,12],["#f9a8d4",bw-36,48],["#a7f3d0",bw-60,70]].forEach(([c,ox,oy])=>{ x.fillStyle=c; x.fillRect(bx+ox,by+oy,30,28); }); }
+    // floor
+    const fy=H*.66; const fg=x.createLinearGradient(0,fy,0,H); fg.addColorStop(0,"#cfd6df"); fg.addColorStop(1,"#bcc5d0"); x.fillStyle=fg; x.fillRect(0,fy,W,H-fy);
+    x.fillStyle="#b6c0cc"; x.fillRect(0,fy,W,6);
+    x.strokeStyle="rgba(255,255,255,.18)"; x.lineWidth=1; for(let yy=fy+20;yy<H;yy+=26){ x.beginPath(); x.moveTo(0,yy); x.lineTo(W,yy); x.stroke(); }
+    // plants
+    [[W*.03,fy],[W*.97,fy]].forEach(([px,py],k)=>{ x.fillStyle="#b45309"; x.fillRect(px-14,py-6,28,30); for(let l=0;l<7;l++){ const ang=-Math.PI/2+(l-3)*.32+.05*Math.sin(t*.0012+l+k); x.strokeStyle="#15803d"; x.lineWidth=5; x.lineCap="round"; x.beginPath(); x.moveTo(px,py-4); x.quadraticCurveTo(px+Math.cos(ang)*20,py-30,px+Math.cos(ang)*34,py-4+Math.sin(ang)*48); x.stroke(); } });
+  }
+  function personSeated(dk,t){
+    if(dk.empty) return;
+    const typing=Math.sin(t*.02+dk.ph), bob=Math.sin(t*.003+dk.ph)*1.2;
+    // chair
+    x.fillStyle="#334155"; x.fillRect(-30,-6,26,6); x.fillRect(-36,-48,6,48); x.fillRect(-19,0,4,22); x.fillRect(-30,22,26,3);
+    // body
+    x.fillStyle=dk.shirt; x.beginPath(); x.roundRect(-32,-54+bob,22,36,7); x.fill();
+    // legs
+    x.fillStyle="#1f2937"; x.fillRect(-26,-20,34,9); x.fillRect(4,-20,8,40);
+    // arm to keyboard
+    x.strokeStyle=dk.shirt; x.lineWidth=7; x.lineCap="round"; x.beginPath(); x.moveTo(-16,-46+bob); x.lineTo(10,-30+typing*1.5); x.stroke();
+    x.fillStyle=dk.skin; x.beginPath(); x.arc(12,-30+typing*1.5,3.5,0,6.283); x.fill();
+    // head
+    x.fillStyle=dk.skin; x.beginPath(); x.arc(-18,-66+bob,10,0,6.283); x.fill();
+    x.fillStyle=dk.hair; x.beginPath(); x.arc(-20,-69+bob,10,Math.PI*.95,Math.PI*2.05); x.fill();
+  }
+  function desk(dk,t){
+    x.save(); x.translate(dk.x,dk.y); x.scale(dk.face*dk.s,dk.s);
+    personSeated(dk,t);
+    // desk
+    x.fillStyle="#f8fafc"; x.fillRect(-6,-28,90,7); x.fillStyle="#cbd5e1"; x.fillRect(-2,-21,5,45); x.fillRect(74,-21,5,45);
+    // keyboard
+    x.fillStyle="#475569"; x.fillRect(4,-31,24,3);
+    // monitor (facing person: screen on left side)
+    x.fillStyle="#1e293b"; x.fillRect(46,-30,4,-2); x.fillRect(40,-32,16,3); x.fillRect(46,-70,4,40);
+    x.fillStyle="#1e293b"; x.fillRect(32,-82,6,48);
+    // screen glow lines (seen edge-on, so show glow on face)
+    x.fillStyle="rgba(96,165,250,"+(0.25+0.1*Math.sin(t*.004+dk.ph))+")"; x.beginPath(); x.moveTo(32,-82); x.lineTo(10,-76); x.lineTo(10,-40); x.lineTo(32,-34); x.fill();
+    if(dk.mug){ x.fillStyle="#ffffff"; x.fillRect(62,-38,10,10); x.strokeStyle="#ffffff"; x.lineWidth=2; x.beginPath(); x.arc(73,-33,3,-1.5,1.5); x.stroke();
+      x.strokeStyle="rgba(148,163,184,.6)"; x.lineWidth=1.5; for(let k=0;k<2;k++){ x.beginPath(); const sy=-42; x.moveTo(65+k*4,sy); x.quadraticCurveTo(62+k*4+3*Math.sin(t*.004+k),sy-8,66+k*4,sy-16); x.stroke(); } }
+    if(dk.code){ x.fillStyle="#fde68a"; x.fillRect(52,-36,12,8); }
+    x.restore();
+  }
+  function walker(w,t){
+    if(w.wait>0){ w.wait-=1; return; }
+    if(!reduce) w.x+=w.dir*w.sp; if(w.x>W+80||w.x<-80) Object.assign(w,mkWalker(),{wait:200+Math.random()*500});
+    const st=Math.sin(t*.012*w.sp+w.ph);
+    x.save(); x.translate(w.x,w.y); x.scale(w.dir*w.s,w.s);
+    x.strokeStyle="#1f2937"; x.lineWidth=7; x.lineCap="round"; x.beginPath(); x.moveTo(0,-34); x.lineTo(st*10,0); x.moveTo(0,-34); x.lineTo(-st*10,0); x.stroke();
+    x.fillStyle=w.shirt; x.beginPath(); x.roundRect(-10,-74,20,42,7); x.fill();
+    x.strokeStyle=w.shirt; x.lineWidth=6; x.beginPath(); x.moveTo(0,-68); x.lineTo(-st*10,-44); x.moveTo(0,-68); x.lineTo(12,-50); x.stroke();
+    if(w.carry==="coffee"){ x.fillStyle="#fff"; x.fillRect(12,-58,9,12); x.fillStyle="#92400e"; x.fillRect(12,-58,9,3); } else { x.fillStyle="#1f4fd6"; x.fillRect(10,-62,16,20); }
+    x.fillStyle=w.skin; x.beginPath(); x.arc(0,-86,10,0,6.283); x.fill(); x.fillStyle=w.hair; x.beginPath(); x.arc(-1,-89,10,Math.PI*.95,Math.PI*2.05); x.fill();
+    x.restore();
+  }
+  function frame(t){ x.clearRect(0,0,W,H); room(t); desks.filter(d=>d.s<1).forEach(d=>desk(d,t)); walkers.forEach(w=>walker(w,t)); desks.filter(d=>d.s>=1).forEach(d=>desk(d,t)); if(!reduce) requestAnimationFrame(frame); }
+  if(!CanvasRenderingContext2D.prototype.roundRect){ CanvasRenderingContext2D.prototype.roundRect=function(a,b,c,d){this.rect(a,b,c,d);return this;}; }
+  setup(); addEventListener("resize",()=>{setup(); if(reduce)frame(0);}); requestAnimationFrame(frame);
+  if(reduce) setInterval(()=>frame(performance.now()),30000);
+})();
+
+/* ---------- init ---------- */
+$("updPill").textContent="Updated "+SITE.updated; $("stampDate").textContent=SITE.updated; $("footDate").textContent=SITE.updated;
+$("formRef").textContent="Rev. "+SITE.updated; $("jobCount").textContent=ROLES.length;
+search(); go("home",0);
+</script>
+<section class="ui-guide" id="guide" aria-label="How it works">
+  <h2>How it works</h2>
+  <p style="margin-bottom:14px">Kitamo (Filipino for “your earnings”) estimates a fair salary for your job, level, country and experience, and shows it per month, week, day and hour. It is built on government wage surveys and labour statistics, and every number links to its source. A second tool ranks the roles that suit your interests and background by pay, demand and chances to work abroad.</p>
+  <ol><li>Choose Check my salary, or What’s the best role for me.</li><li>Answer five quick questions: your job, level, country, years of experience and work week.</li><li>See your fair pay range per month, week, day and hour, in your currency.</li><li>Open the sources to see exactly where each number comes from.</li></ol>
+  <h2>Questions</h2>
+  <details><summary>Where does the salary data come from?</summary><p>From public government and international sources such as national labour statistics and OECD wage data. Each result lists its sources.</p></details><details><summary>Is my information saved or sent anywhere?</summary><p>No. Your answers stay in your browser and are not stored.</p></details><details><summary>Is this an official salary guide?</summary><p>No. It is an estimate to help you understand fair pay. Actual offers depend on the company, your skills and the market.</p></details>
+  <p class="ui-note">Salary figures are estimates based on public data, not job offers or financial advice.</p>
+</section>
+<footer class="ui-foot">
+  <div class="ui-foot-in">
+    <a class="ui-foot-brand" href="https://useful-indeed.com" title="More small, free tools on useful-indeed"><img src="useful-indeed/logo.svg" alt="useful-indeed logo" width="22" height="22"><span>© <span data-ui-year>2026</span> <b>useful-indeed</b></span></a>
+    <nav class="ui-foot-nav" aria-label="Site"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></nav>
+    <button type="button" class="ui-foot-ver" data-ui-ver>v1.0 · Version log</button>
+  </div>
+</footer>
+<script src="useful-indeed/badge.js" defer></script>
+</body>
+</html>
