@@ -939,7 +939,8 @@ function burst(){ if(reduce) return; const cv=$("confetti"), x=cv.getContext("2d
     x.fillStyle=w.skin; x.beginPath(); x.arc(0,-86,10,0,6.283); x.fill(); x.fillStyle=w.hair; x.beginPath(); x.arc(-1,-89,10,Math.PI*.95,Math.PI*2.05); x.fill();
     x.restore();
   }
-  function frame(t){ x.clearRect(0,0,W,H); room(t); desks.filter(d=>d.s<1).forEach(d=>desk(d,t)); walkers.forEach(w=>walker(w,t)); desks.filter(d=>d.s>=1).forEach(d=>desk(d,t)); if(!reduce) requestAnimationFrame(frame); }
+  const under=document.querySelector(".ki"); /* the long page below covers the office: then it is not drawn */
+  function frame(t){ if(!reduce&&under&&under.getBoundingClientRect().top<=0){ requestAnimationFrame(frame); return; } x.clearRect(0,0,W,H); room(t); desks.filter(d=>d.s<1).forEach(d=>desk(d,t)); walkers.forEach(w=>walker(w,t)); desks.filter(d=>d.s>=1).forEach(d=>desk(d,t)); if(!reduce) requestAnimationFrame(frame); }
   if(!CanvasRenderingContext2D.prototype.roundRect){ CanvasRenderingContext2D.prototype.roundRect=function(a,b,c,d){this.rect(a,b,c,d);return this;}; }
   setup(); addEventListener("resize",()=>{setup(); if(reduce)frame(0);}); requestAnimationFrame(frame);
   if(reduce) setInterval(()=>frame(performance.now()),30000);
